@@ -54,9 +54,11 @@ export function articleEligible(i:Item){
 export function cacheSkips(old:{text:string|null;attempts:number;next_try:number}|null|undefined, now:number){
  return !!(old?.text||old&&(old.attempts>=3||old.next_try>now));
 }
-export const sensitive=(s:string)=>/cadáver|cadaver|muere|falleció|choque|accident|policial|death|dead|kill|injur|crime|murder|shoot|emergenc|hazard|hospital|cancer|suicid|abus|violen|hurricane|flood|earthquake|muert|fallec|herid|asesin|crimen|tirote|peligro|salud|hurac|inund|terremot|enferm|víctim|victim|rescat|rescu/i.test(s);
-export function key(i:Item,lang:string){return JSON.stringify([VERSION,i.url,i.title,i.summary,lang]);}
 const fold=(value:string)=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const SENSITIVE_TERMS=/cadaver|muere|fallec|choque|accident|policial|death|dead|kill|injur|crime|murder|shoot|emergenc|hazard|hospital|cancer|suicid|abus|violen|hurricane|flood|earthquake|muert|herid|asesin|crimen|tirote|peligro|salud|hurac|inund|terremot|enferm|victim|rescat|rescu|actos?\s+lascivos?|maltrato|agresion\s+sexual|violacion\s+sexual|lesiones?\s+(?:graves?|corporales?)|secuestr|\bkidnap|\babduct|atropell|hit-and-run|homicidi|feminicidi|femicid|masacre|massacre|balacer|apunal|\bstab(?:bed|bing)?\b|sobredosis|\boverdose|ahogamiento|\bdrown(?:s|ed|ing)?\b|estado\s+critico|critical\s+condition|cuidados?\s+intensivos?|intensive\s+care|alerta\s+(?:amber|silver|rosa)|(?:persona|nin[oa]|menor|joven|hombre|mujer|ancian[oa]|bebe)\s+desaparecid/i;
+const SENSITIVE_FALL=/\b(?:cae[nr]?|cayo|caidas?)\b.{0,50}\b(?:balcon|piso|ventana|techo|azotea|escaleras?|vacio|precipicio|barranco|puente|andamio|edificio|apartamento|condominio|altura|piscina|pozo)\b|\b(?:balcon|ventana|techo|azotea|escaleras?|precipicio|barranco|puente|andamio|piscina|pozo)\b.{0,30}\b(?:cae[nr]?|cayo|caidas?)\b|\b(?:falls?|fell|falling|plunge[sd]?|plunging)\b.{0,50}\b(?:balcon(?:y|ies)|window|roof|rooftop|stairs?|staircase|story|stories|storey|floor|building|apartment|cliff|bridge|ledge|scaffold|height|pool)\b|\b(?:balcon(?:y|ies)|window|roof|rooftop|stairs?|staircase|cliff|bridge|ledge|scaffold|pool)\b.{0,30}\b(?:falls?|fell|falling|plunge[sd]?|plunging)\b/i;
+export const sensitive=(s:string)=>{const folded=fold(s);return SENSITIVE_TERMS.test(folded)||SENSITIVE_FALL.test(folded);};
+export function key(i:Item,lang:string){return JSON.stringify([VERSION,i.url,i.title,i.summary,lang]);}
 /** Specific institution in the line, and the stems that already name it in the source. Either language counts. Generic people (bureaucrats, officials, authorities) are allowed. */
 const INSTITUTION_ACTORS:{line:RegExp;source:RegExp}[]=[
  {line:/\bgovernments?\b|\bgobiernos?\b/,source:/\b(?:govern|gobiern|gobern|gubern)\w*/},
