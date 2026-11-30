@@ -1,0 +1,7 @@
+feed: https://www.tunoticiapr.com/
+status: 200
+content-type: text/html; charset=UTF-8
+captured: 2026-11-29
+items: 48
+robots: https://www.tunoticiapr.com/robots.txt allows * everywhere except /cms/; the homepage is allowed. Rechecked live 2026-11-29: 200, 48 cards (6 tunoticiapr.com stories, 42 tunoticiatv.com videos).
+note: /rss.xml ships only one static app-promo item (/anuncios/987130198, empty pubDate) and all 19 /sitemap.xml child sitemaps return HTTP 500, so the homepage HTML is the only public listing. Fixture is the raw homepage with the publisher's contact email in meta/script redacted; each card sits inside an HTML comment and some href values contain unescaped double quotes.

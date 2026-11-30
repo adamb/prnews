@@ -71,14 +71,14 @@ export function classify(url: string, categories: string[], text: string, source
  let path = '';
  try { path = fold(decodeURIComponent(new URL(url).pathname)); } catch { /* Text still works for invalid feed links. */ }
  const paths: [RegExp, Section][] = [
- [/\/opinion\//, 'opinion'], [/\/(policia-tribunales|tribunales|policiacas|policiales|ley-y-orden|crime)\//, 'policiales'],
- [/\/(gobierno-politica|puerto-rico-voto|elecciones|gobierno|politics)\/|\/corresponsalias\/washington-dc\//, 'politica'],
+ [/\/opinion\//, 'opinion'], [/\/(policia-tribunales|tribunales|noticias-policiacas|policiacas|policiales|ley-y-orden|crime)\//, 'policiales'],
+ [/\/(gobierno-politica|gobierno-y-politica|puerto-rico-voto|elecciones|gobierno|politics)\/|\/corresponsalias\/washington-dc\//, 'politica'],
  [/\/(?:bienes-raices|real-estate|realestate)\//, 'bienes-raices'],
- [/\/(negocios|tu-dinero|economia|business|technology|tecnologia)\/|\/noticias\/consumo\//, 'negocios'],
+ [/\/(negocios|tu-dinero|finanzas|economia|business|technology|tecnologia)\/|\/noticias\/consumo\//, 'negocios'],
  [/\/(deportes[^/]*|sports)\//, 'deportes'], [/\/(entretenimiento|sabrosia|estilos?-de-vida|escenario|entertainment|culture)\//, 'entretenimiento'],
  [/\/(salud|health)\//, 'salud'], [/\/(educacion|education)\//, 'educacion'],
- [/\/(clima|ambiente|weather|environment)\//, 'clima'],
- [/\/noticias\/(estados-unidos|eeuu|mundo|texas)\/|\/(world|international)\//, 'mundo'],
+ [/\/(clima|el-tiempo|ambiente|weather|environment)\//, 'clima'],
+ [/\/noticias\/(estados-unidos|eeuu|mundo|texas)\/|\/(world|international|noticias-internacionales)\//, 'mundo'],
  ];
  for (const [rule, section] of paths) if (rule.test(path)) return { section, reason: 'url' };
  const cats: Record<string, Section> = { policiacas: 'policiales', policiales: 'policiales', seguridad: 'policiales', policia: 'policiales', crime: 'policiales', gobierno: 'politica', legislatura: 'politica', politics: 'politica', deportes: 'deportes', mundo: 'mundo', 'estados unidos': 'mundo', business: 'negocios', negocios: 'negocios', economia: 'negocios', technology: 'negocios', tecnologia: 'negocios', sports: 'deportes', mainland: 'mundo', international: 'mundo', viewpoint: 'opinion', opinion: 'opinion', salud: 'salud', health: 'salud', educacion: 'educacion', education: 'educacion', entretenimiento: 'entretenimiento', entertainment: 'entretenimiento', cultura: 'entretenimiento', clima: 'clima', weather: 'clima', ambiente: 'clima', energia: 'energia', 'bienes raices': 'bienes-raices', 'real estate': 'bienes-raices', inmobiliaria: 'bienes-raices', inmobiliario: 'bienes-raices' };

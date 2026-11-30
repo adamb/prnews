@@ -36,6 +36,8 @@ const MARKS: Record<string, Mark> = {
  documented: { code: 'DOC', hue: 240 },
  nbclatino: { code: 'NBC', hue: 310 },
  presencia: { code: 'PRE', hue: 272 },
+ tunoticiapr: { code: 'TNPR', hue: 248 },
+ jayfonseca: { code: 'JF', hue: 342 },
 };
 
 /** Two-to-five character mark and a stable hue (0-359) for a source. */
