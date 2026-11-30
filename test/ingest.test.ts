@@ -17,7 +17,7 @@ function database(): D1Database {
  return {prepare,async batch(statements:any[]){return Promise.all(statements.map(s=>s.run()));}} as unknown as D1Database;
 }
 afterEach(()=>{vi.unstubAllGlobals();vi.restoreAllMocks();});
-const FEED_HOSTS=['noticel.com','elnuevodia.com','primerahora.com','metro.pr','telemundopr.com','periodicolaperla.com','sanjuandailystar.com','wapa.tv','wipr.pr','claridadpuertorico.com','radioisla.tv','waloradio.com','news.pr','elvocero.com','reddit.com','arctic-shift','periodicovision.com','lacallerevista.com','periodicoelsolpr.com','esnoticiapr.com','periodicoeloriental.com','laesquina.com','9millones.com','eyboricua.com','pasquines.us','wkaq580.com','presenciapr.com','tunoticiapr.com'];
+const FEED_HOSTS=['noticel.com','elnuevodia.com','primerahora.com','metro.pr','telemundopr.com','periodicolaperla.com','sanjuandailystar.com','wapa.tv','wipr.pr','claridadpuertorico.com','radioisla.tv','waloradio.com','news.pr','elvocero.com','reddit.com','arctic-shift','periodicovision.com','lacallerevista.com','periodicoelsolpr.com','esnoticiapr.com','periodicoeloriental.com','laesquina.com','9millones.com','eyboricua.com','pasquines.us','wkaq580.com','presenciapr.com','tunoticiapr.com','jayfonseca.com'];
 const matchesFeed=(url:string,feed:string)=>url===feed||(feed.includes('sanjuandailystar.com/blog-feed.xml')&&url.startsWith(feed));
 const isFeedRequest=(url:string)=>url.startsWith('https://www.reddit.com/')||FEED_HOSTS.some(h=>url.includes(h));
 it('scans all feeds, preserves first-seen times, handles 304 and isolates failures',async()=>{
@@ -30,13 +30,13 @@ it('scans all feeds, preserves first-seen times, handles 304 and isolates failur
   const source=sources.find(s=>feeds[s.id].some(f=>matchesFeed(url,f)))!;
   if(source.id==='metro')return new Response('',{status:500});
   if(source.id==='tunoticiapr')return new Response(readFileSync('test/fixtures/tunoticiapr.html','utf8'),{headers:{etag:'"v1"'}});
-  const file=source.id==='noticel'&&url.includes('paged=2')?source.files[1]:(source.files[0] ?? 'sjds_blogfeed.xml');
+  const file=source.id==='jayfonseca'?'jayfonseca_written.xml':source.id==='noticel'&&url.includes('paged=2')?source.files[1]:(source.files[0] ?? 'sjds_blogfeed.xml');
   return new Response(readFileSync('test/fixtures/'+file,'utf8').replaceAll(source.id === 'nimb' ? 'www.sanjuandailystar.com' : '__unused__', 'newsismybusiness.com'),{headers:{etag:'"v1"'}});
  }));
  await refresh(env);
  expect(isFeedRequest(requests[0].toString()));
  const feedURLs=new Set(Object.values(feeds).flat());
- expect(requests.filter(u=>[...feedURLs].some(f=>matchesFeed(u,f))).length).toBe(34); // every configured feed URL (including NotiCel page 2, 2026-11-20 outlets, diaspora feeds, and Tu Noticia PR); enrichment adds only article-page fetches
+ expect(requests.filter(u=>[...feedURLs].some(f=>matchesFeed(u,f))).length).toBe(35); // every configured feed URL (including NotiCel page 2, 2026-11-20 outlets, diaspora feeds, Tu Noticia PR, and Jay Fonseca); enrichment adds only article-page fetches
  expect(requests.some(r=>r.includes('_refresh='))).toBe(true);
  const first=await DB.prepare("SELECT payload FROM articles WHERE source='telemundo' LIMIT 1").first<{payload:string}>();
  expect(first).toBeTruthy();
@@ -50,7 +50,7 @@ it('scans all feeds, preserves first-seen times, handles 304 and isolates failur
  const conditional=vi.fn(async()=>new Response(null,{status:304}));vi.stubGlobal('fetch',conditional);
  await refresh(env);
  const calls=conditional.mock.calls as unknown as [URL, any?][];
- expect(calls.filter(([,options])=>options?.headers?.['If-None-Match']==='"v1"').length).toBe(31); // 34 configured minus reddit (hourly), elvocero (30 min), and metro (failed)
+ expect(calls.filter(([,options])=>options?.headers?.['If-None-Match']==='"v1"').length).toBe(32); // 35 configured minus reddit (hourly), elvocero (30 min), and metro (failed)
  // Bounded image enrichment continues with still-ready queue rows (first run handled 12).
  const nonFeeds=calls.filter(([u])=>![...feedURLs].some(f=>matchesFeed(String(u),f)));
  expect(nonFeeds.length).toBeGreaterThanOrEqual(1);expect(nonFeeds.length).toBeLessThanOrEqual(12);

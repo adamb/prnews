@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Jay Fonseca</title>
+	<atom:link href="https://api.jayfonseca.com/feed/" rel="self" type="application/rss+xml" />
+	<link>https://api.jayfonseca.com</link>
+	<description>Noticias de Puerto Rico y el mundo.</description>
+	<lastBuildDate>Sun, 29 Nov 2026 22:48:11 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.1.5</generator>
+
+<image>
+	<url>https://api.jayfonseca.com/wp-content/uploads/2021/02/cropped-jayfavicon-150x150.png</url>
+	<title>Jay Fonseca</title>
+	<link>https://api.jayfonseca.com</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Pedro Sánchez Admite Derrota, Centro Derecha y Derecha Gana</title>
+		<link>https://api.jayfonseca.com/pedro-sanchez-admite-derrota-centro-derecha-y-derecha-gana/</link>
+					<comments>https://api.jayfonseca.com/pedro-sanchez-admite-derrota-centro-derecha-y-derecha-gana/#respond</comments>
+		
+		<dc:creator><![CDATA[Jagual Media]]></dc:creator>
+		<pubDate>Sun, 29 Nov 2026 22:47:26 +0000</pubDate>
+				<category><![CDATA[Noticias con Calle]]></category>
+		<guid isPermaLink="false">https://api.jayfonseca.com/?p=100393</guid>
+
+					<description><![CDATA[]]></description>
+										<content:encoded><![CDATA[
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe title="Pedro Sánchez Admite Derrota, Centro Derecha y Derecha Gana" width="1200" height="675" src="https://www.youtube.com/embed/Orh1K40UEZ8?feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+
+
+]]></content:encoded>
+					
+					<wfw:commentRss>https://api.jayfonseca.com/pedro-sanchez-admite-derrota-centro-derecha-y-derecha-gana/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Podría nunca volver a cantar en PR</title>
+		<link>https://api.jayfonseca.com/podria-nunca-volver-a-cantar-en-pr/</link>
+					<comments>https://api.jayfonseca.com/podria-nunca-volver-a-cantar-en-pr/#respond</comments>
+		
+		<dc:creator><![CDATA[Jagual Media]]></dc:creator>
+		<pubDate>Sun, 29 Nov 2026 19:03:05 +0000</pubDate>
+				<category><![CDATA[Noticias con Calle]]></category>
+		<guid isPermaLink="false">https://api.jayfonseca.com/?p=100391</guid>
+
+					<description><![CDATA[]]></description>
+										<content:encoded><![CDATA[
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe title="Podría nunca volver a cantar en PR" width="1200" height="675" src="https://www.youtube.com/embed/TINhOGRVtl0?feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+
+
+]]></content:encoded>
+					
+					<wfw:commentRss>https://api.jayfonseca.com/podria-nunca-volver-a-cantar-en-pr/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>¿Salsa y plena sin colonia?</title>
+		<link>https://api.jayfonseca.com/salsa-y-plena-sin-colonia/</link>
+					<comments>https://api.jayfonseca.com/salsa-y-plena-sin-colonia/#respond</comments>
+		
+		<dc:creator><![CDATA[Jagual Media]]></dc:creator>
+		<pubDate>Sun, 29 Nov 2026 16:03:25 +0000</pubDate>
+				<category><![CDATA[Noticias con Calle]]></category>
+		<guid isPermaLink="false">https://api.jayfonseca.com/?p=100389</guid>
+
+					<description><![CDATA[]]></description>
+										<content:encoded><![CDATA[
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe title="¿Salsa y plena sin colonia?" width="1200" height="675" src="https://www.youtube.com/embed/aq-wWnceRoI?feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+
+
+]]></content:encoded>
+					
+					<wfw:commentRss>https://api.jayfonseca.com/salsa-y-plena-sin-colonia/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>&#8220;Viejos&#8221; contra Gen Z y Millenials en la Protesta</title>
+		<link>https://api.jayfonseca.com/viejos-contra-gen-z-y-millenials-en-la-protesta/</link>
+					<comments>https://api.jayfonseca.com/viejos-contra-gen-z-y-millenials-en-la-protesta/#respond</comments>
+		
+		<dc:creator><![CDATA[Jagual Media]]></dc:creator>
+		<pubDate>Sun, 29 Nov 2026 14:14:46 +0000</pubDate>
+				<category><![CDATA[Noticias con Calle]]></category>
+		<guid isPermaLink="false">https://api.jayfonseca.com/?p=100387</guid>
+
+					<description><![CDATA[]]></description>
+										<content:encoded><![CDATA[
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="&quot;Viejos&quot; contra Gen Z y Millenials en la Protesta" width="1200" height="675" src="https://www.youtube.com/embed/LXxrsLoBfpk?feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+
+
+]]></content:encoded>
+					
+					<wfw:commentRss>https://api.jayfonseca.com/viejos-contra-gen-z-y-millenials-en-la-protesta/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Comer sano es un lujo en PR</title>
+		<link>https://api.jayfonseca.com/comer-sano-es-un-lujo-en-pr/</link>
+					<comments>https://api.jayfonseca.com/comer-sano-es-un-lujo-en-pr/#respond</comments>
+		
+		<dc:creator><![CDATA[Jagual Media]]></dc:creator>
+		<pubDate>Sun, 29 Nov 2026 13:02:42 +0000</pubDate>
+				<category><![CDATA[Noticias con Calle]]></category>
+		<guid isPermaLink="false">https://api.jayfonseca.com/?p=100383</guid>
+
+					<description><![CDATA[]]></description>
+										<content:encoded><![CDATA[
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="Comer sano es un lujo en PR" width="1200" height="675" src="https://www.youtube.com/embed/iArV6Yn2K_s?feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+
+
+]]></content:encoded>
+					
+					<wfw:commentRss>https://api.jayfonseca.com/comer-sano-es-un-lujo-en-pr/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Así empezó todo pa&#8217; Chuwi</title>
+		<link>https://api.jayfonseca.com/asi-empezo-todo-pa-chuwi/</link>
+					<comments>https://api.jayfonseca.com/asi-empezo-todo-pa-chuwi/#respond</comments>
+		
+		<dc:creator><![CDATA[Jagual Media]]></dc:creator>
+		<pubDate>Sat, 28 Nov 2026 19:02:37 +0000</pubDate>
+				<category><![CDATA[Noticias con Calle]]></category>
+		<guid isPermaLink="false">https://api.jayfonseca.com/?p=100381</guid>
+
+					<description><![CDATA[]]></description>
+										<content:encoded><![CDATA[
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="Así empezó todo pa&amp;apos; Chuwi" width="1200" height="675" src="https://www.youtube.com/embed/9mKrwEhMhEg?feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+
+
+]]></content:encoded>
+					
+					<wfw:commentRss>https://api.jayfonseca.com/asi-empezo-todo-pa-chuwi/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>El Futuro de Europa se Juega ¿Y si Gana la Extrema Derecha?</title>
+		<link>https://api.jayfonseca.com/el-futuro-de-europa-se-juega-y-si-gana-la-extrema-derecha/</link>
+					<comments>https://api.jayfonseca.com/el-futuro-de-europa-se-juega-y-si-gana-la-extrema-derecha/#respond</comments>
+		
+		<dc:creator><![CDATA[Jagual Media]]></dc:creator>
+		<pubDate>Sat, 28 Nov 2026 18:28:17 +0000</pubDate>
+				<category><![CDATA[Noticias con Calle]]></category>
+		<guid isPermaLink="false">https://api.jayfonseca.com/?p=100379</guid>
+
+					<description><![CDATA[]]></description>
+										<content:encoded><![CDATA[
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="El Futuro de Europa se Juega ¿Y si Gana la Extrema Derecha?" width="1200" height="900" src="https://www.youtube.com/embed/FFuWieMwdh0?feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+
+
+]]></content:encoded>
+					
+					<wfw:commentRss>https://api.jayfonseca.com/el-futuro-de-europa-se-juega-y-si-gana-la-extrema-derecha/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Si piensas en comida todo el día&#8230;</title>
+		<link>https://api.jayfonseca.com/si-piensas-en-comida-todo-el-dia/</link>
+					<comments>https://api.jayfonseca.com/si-piensas-en-comida-todo-el-dia/#respond</comments>
+		
+		<dc:creator><![CDATA[Jagual Media]]></dc:creator>
+		<pubDate>Sat, 28 Nov 2026 16:03:25 +0000</pubDate>
+				<category><![CDATA[Noticias con Calle]]></category>
+		<guid isPermaLink="false">https://api.jayfonseca.com/?p=100377</guid>
+
+					<description><![CDATA[]]></description>
+										<content:encoded><![CDATA[
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="Si piensas en comida todo el día..." width="1200" height="675" src="https://www.youtube.com/embed/2pkfdo_saq0?feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+
+
+]]></content:encoded>
+					
+					<wfw:commentRss>https://api.jayfonseca.com/si-piensas-en-comida-todo-el-dia/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>la guerra entre ellos los hace mas fuertes</title>
+		<link>https://api.jayfonseca.com/la-guerra-entre-ellos-los-hace-mas-fuertes/</link>
+					<comments>https://api.jayfonseca.com/la-guerra-entre-ellos-los-hace-mas-fuertes/#respond</comments>
+		
+		<dc:creator><![CDATA[Jagual Media]]></dc:creator>
+		<pubDate>Sat, 28 Nov 2026 15:00:05 +0000</pubDate>
+				<category><![CDATA[Noticias con Calle]]></category>
+		<guid isPermaLink="false">https://api.jayfonseca.com/?p=100374</guid>
+
+					<description><![CDATA[]]></description>
+										<content:encoded><![CDATA[
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="la guerra entre ellos los hace mas fuertes" width="1200" height="675" src="https://www.youtube.com/embed/xSy3ZKUSPZk?feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+
+
+]]></content:encoded>
+					
+					<wfw:commentRss>https://api.jayfonseca.com/la-guerra-entre-ellos-los-hace-mas-fuertes/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>¿Lo pueden obligar a cantar?</title>
+		<link>https://api.jayfonseca.com/lo-pueden-obligar-a-cantar/</link>
+					<comments>https://api.jayfonseca.com/lo-pueden-obligar-a-cantar/#respond</comments>
+		
+		<dc:creator><![CDATA[Jagual Media]]></dc:creator>
+		<pubDate>Sat, 28 Nov 2026 13:03:11 +0000</pubDate>
+				<category><![CDATA[Noticias con Calle]]></category>
+		<guid isPermaLink="false">https://api.jayfonseca.com/?p=100372</guid>
+
+					<description><![CDATA[]]></description>
+										<content:encoded><![CDATA[
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="¿Lo pueden obligar a cantar?" width="1200" height="675" src="https://www.youtube.com/embed/s6WrrHK7iaM?feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+
+
+]]></content:encoded>
+					
+					<wfw:commentRss>https://api.jayfonseca.com/lo-pueden-obligar-a-cantar/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+	</channel>
+</rss>

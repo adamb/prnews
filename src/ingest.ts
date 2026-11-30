@@ -2,6 +2,7 @@ import {diasporaFeeds, diasporaRelevant} from './diaspora-sources';
 import {tunoticiaprFeeds, tunoticiaprSource, parseTuNoticiaPr} from './tunoticiapr';
 import {publisherFetch} from './quarantine';
 import {additionalFeedURLs} from './additional-sources';
+import {jayfonsecaFeeds, jayfonsecaSource, parseJayFonsecaFeed} from './jayfonseca';
 import {refreshStatus} from './live-status';
 import { arcticFeed, parseArctic, redditSource } from './reddit';
 import { archiveImages } from './archive';
@@ -15,7 +16,7 @@ import type { Translation } from './i18n';
 export interface Env extends DigestEnv, AlertEnvLike { DB: D1Database; ARCHIVE?: R2Bucket; AI?: Ai; REFRESH_TOKEN?: string; /** Read-only token for the Web Analytics GraphQL reader (src/analytics.ts); optional, secret-bound. */ CF_ANALYTICS_TOKEN?: string }
 type AlertEnvLike = import('./alerts').AlertEnv & { CONTACT_EMAIL?: string };
 export const feeds: Record<string,string[]> = {
- ...diasporaFeeds, ...additionalFeedURLs, ...tunoticiaprFeeds,
+ ...diasporaFeeds, ...additionalFeedURLs, ...tunoticiaprFeeds, ...jayfonsecaFeeds,
  nimb:[], // Publisher blocks automated requests; retain manually imported links.
  elvocero:['https://www.elvocero.com/search/?f=rss&t=article&l=50&s=start_time&sd=desc'],
  reddit_puertorico:['https://www.reddit.com/r/PuertoRico/new/.rss?limit=25'],
@@ -67,8 +68,14 @@ async function scanFeed(env: Env, source: typeof sources[number], url: string, n
   if(status!==304) {
    const xml=await response.text();
    if(xml.length>8_000_000) throw new Error('Feed exceeds size limit');
-   let parsed=url===arcticFeed ? parseArctic(xml,now) : source.id===tunoticiaprSource ? parseTuNoticiaPr(xml,now) : parseFeed(xml,source,now);
-   if(!parsed.length && url!==arcticFeed) throw new Error('Feed contained no usable articles');
+   // Jay Fonseca's feed mixes written news with podcast and video posts; a video-only batch filters to
+   // zero kept items. That is a healthy scan, so only a feed with no raw items at all is an outage.
+   let parsed:Item[], rawTotal:number|undefined;
+   if(url===arcticFeed) parsed=parseArctic(xml,now);
+   else if(source.id===tunoticiaprSource) parsed=parseTuNoticiaPr(xml,now);
+   else if(source.id===jayfonsecaSource) {const result=parseJayFonsecaFeed(xml,source,now);parsed=result.items;rawTotal=result.total;}
+   else parsed=parseFeed(xml,source,now);
+   if(url!==arcticFeed && (rawTotal ?? parsed.length)===0) throw new Error('Feed contained no usable articles');
    parsed=parsed.filter(i=>diasporaRelevant(source.id,i.title,i.summary,i.url));
    const old=new Map<string,Item>();
    const urls=[...new Set(parsed.map(item=>item.url))];

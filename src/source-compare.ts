@@ -117,7 +117,7 @@ export const subscribedOn: Record<string, string> = {
   documented: '2026-11-23',
   nbclatino: '2026-11-23',
   tunoticiapr: '2026-11-29',
-
+  jayfonseca: '2026-11-29',
 };
 
 /** A blank day is a captured zero only after a successful check that this outlet was already registered for. */
@@ -240,6 +240,7 @@ const COVERAGE: Record<string, [string, string]> = {
   wkaq: ['RSS de búsqueda, 50 artículos por consulta, registrado el 20 de noviembre de 2026. Un día anterior sin artículo capturado es un guion.', 'Search RSS, 50 items a check, registered on November 20, 2026. A day before that with no captured article is a dash.'],
   presencia: ['Feed registrado el 20 de noviembre de 2026. Un día anterior sin artículo capturado es un guion: todavía no lo consultábamos.', 'Feed registered on November 20, 2026. A day before that with no captured article is a dash: we were not checking it yet.'],
   tunoticiapr: ['Portada pública en HTML (incluidos sus videos en tunoticiatv.com), registrada el 29 de noviembre de 2026. No ofrece un RSS de noticias utilizable. Un día anterior sin artículo capturado es un guion.', 'Public homepage HTML (including its videos on tunoticiatv.com), registered on November 29, 2026. The site offers no usable news RSS. A day before that with no captured article is a dash.'],
+  jayfonseca: ['RSS público de WordPress (api.jayfonseca.com/feed/), registrado el 29 de noviembre de 2026. Solo incluye notas escritas; excluye pódcasts y promociones o videos de YouTube, por lo que una tanda de videos puede dar cero notas sin ser falla. Un día anterior sin artículo capturado es un guion.', 'Public WordPress RSS (api.jayfonseca.com/feed/), registered on November 29, 2026. Includes written news posts only; podcasts and YouTube videos/promos are excluded, so a video-only batch can record zero items without an outage. A day before that with no captured article is a dash.'],
 };
 
 function topicName(slug: string, lang: Language): string {

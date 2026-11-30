@@ -1,0 +1,32 @@
+HTTP/2 200 
+date: Mon, 30 Nov 2026 03:21:06 GMT
+content-type: application/rss+xml; charset=UTF-8
+content-length: 14114
+etag: "0c7f51cdec2d7a660732bc4239dfc4f9"
+link: <https://api.jayfonseca.com/wp-json/>; rel="https://api.w.org/"
+cache-control: max-age=1
+last-modified: Sun, 29 Nov 2026 22:48:11 GMT
+x-content-type-options: nosniff
+x-fw-dynamic: TRUE
+x-fw-version: 5.0.0
+x-fw-server: Flywheel/5.1.0
+x-fw-hash: vbw7cy6mz6
+referrer-policy: no-referrer-when-downgrade
+x-xss-protection: 1
+server: cloudflare
+x-cacheable: YES
+fastly-restarts: 1
+accept-ranges: bytes
+x-served-by: cache-mia-kfll1870035-MIA, cache-mia-kfll1870021-MIA
+x-cache: MISS, HIT
+x-cache-hits: 0, 0
+x-timer: S1796008867.611378,VS0,VE312
+x-fw-serve: TRUE
+x-fw-static: NO
+x-fw-type: FLYWHEEL_BOT
+cf-cache-status: DYNAMIC
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=xqqDP8h0cuco5QyEIx2Yj4eWfctg68ZSsby51s8SidccY1KR3yjjQ5HIt2xpkkBhQQXjin9J4Gu%2BX2jIgVeHBLtG9Mv%2FyNq64AUW7BUqWBJ1xv2JyZXU2RLdp0pinFRt53GPK8s%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+cf-ray: a626b8581fbb88f6-MIA
+alt-svc: h3=":443"; ma=86400
+

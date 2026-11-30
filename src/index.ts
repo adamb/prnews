@@ -196,7 +196,7 @@ export default {
   // and that have no active-source chip. Compact imageless-lead rules and lighter-2
   // stay. 60s TTL still applies. This does not purge R2 or D1.
   // v47 restores Vision links after operator-authorized re-enablement.
-  // v48 updates /fuentes and /comparar for Tu Noticia PR's HTML homepage adapter.
+  // v48 updates /fuentes and /comparar for Tu Noticia PR's HTML homepage adapter and Jay Fonseca's written-news RSS adapter.
   const cache = typeof caches !== 'undefined' && request.method === 'GET' ? await caches.open('prnews-html-v48') : undefined;
   const cacheUrl = new URL(url.pathname, url.origin);
   cacheUrl.searchParams.set('lang', url.searchParams.get('lang') === 'en' ? 'en' : 'es');

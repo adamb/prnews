@@ -314,7 +314,11 @@ describe('rendered pages', () => {
  it('labels the source on /fuentes as a public HTML homepage, not RSS', async () => {
   const es = await renderer.fetch(new Request('https://news.dev.pr/fuentes'), { items: [], translations: {}, feeds: [] }).text();
   const en = await renderer.fetch(new Request('https://news.dev.pr/fuentes?lang=en'), { items: [], translations: {}, feeds: [] }).text();
-  const row = (page: string) => page.slice(page.indexOf('Tu Noticia PR'), page.indexOf('Tu Noticia PR') + 400);
+  const row = (page: string) => {
+   const start = page.indexOf('Tu Noticia PR');
+   const end = page.indexOf('</span></div>', start);
+   return page.slice(start, end === -1 ? page.length : end);
+  };
   expect(es).toContain('Tu Noticia PR');
   expect(row(es)).toContain('Español · Portada pública (HTML)');
   expect(row(en)).toContain('Spanish · Public homepage (HTML)');
