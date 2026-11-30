@@ -1,4 +1,5 @@
 import {diasporaFeeds, diasporaRelevant} from './diaspora-sources';
+import {tunoticiaprFeeds, tunoticiaprSource, parseTuNoticiaPr} from './tunoticiapr';
 import {publisherFetch} from './quarantine';
 import {additionalFeedURLs} from './additional-sources';
 import {refreshStatus} from './live-status';
@@ -14,7 +15,7 @@ import type { Translation } from './i18n';
 export interface Env extends DigestEnv, AlertEnvLike { DB: D1Database; ARCHIVE?: R2Bucket; AI?: Ai; REFRESH_TOKEN?: string; /** Read-only token for the Web Analytics GraphQL reader (src/analytics.ts); optional, secret-bound. */ CF_ANALYTICS_TOKEN?: string }
 type AlertEnvLike = import('./alerts').AlertEnv & { CONTACT_EMAIL?: string };
 export const feeds: Record<string,string[]> = {
- ...diasporaFeeds, ...additionalFeedURLs,
+ ...diasporaFeeds, ...additionalFeedURLs, ...tunoticiaprFeeds,
  nimb:[], // Publisher blocks automated requests; retain manually imported links.
  elvocero:['https://www.elvocero.com/search/?f=rss&t=article&l=50&s=start_time&sd=desc'],
  reddit_puertorico:['https://www.reddit.com/r/PuertoRico/new/.rss?limit=25'],
@@ -66,7 +67,7 @@ async function scanFeed(env: Env, source: typeof sources[number], url: string, n
   if(status!==304) {
    const xml=await response.text();
    if(xml.length>8_000_000) throw new Error('Feed exceeds size limit');
-   let parsed=url===arcticFeed ? parseArctic(xml,now) : parseFeed(xml,source,now);
+   let parsed=url===arcticFeed ? parseArctic(xml,now) : source.id===tunoticiaprSource ? parseTuNoticiaPr(xml,now) : parseFeed(xml,source,now);
    if(!parsed.length && url!==arcticFeed) throw new Error('Feed contained no usable articles');
    parsed=parsed.filter(i=>diasporaRelevant(source.id,i.title,i.summary,i.url));
    const old=new Map<string,Item>();
@@ -128,9 +129,10 @@ async function translatePending(env:Env, now:number) {
    const validated=items.flatMap((item,id)=>{
     const matches=rows.filter((r:any)=>(r.id===id||r.id===String(id)));
     const row=matches[0] as any;
-    if(matches.length!==1||typeof row.title!=='string'||!row.title.trim()||typeof row.summary!=='string'||(item.summary&&!row.summary.trim())) return [];
+    const rowSummary = typeof row.summary === 'string' ? row.summary : (!item.summary && row.summary == null ? '' : null);
+    if(matches.length!==1||typeof row.title!=='string'||!row.title.trim()||rowSummary===null||(item.summary&&!rowSummary.trim())) return [];
     if(item.source===redditSource && (typeof row.spanishSummary!=='string'||!row.spanishSummary.trim())) return [];
-    const translation:Translation={originalTitle:item.title,originalSummary:item.summary,title:row.title.trim(),summary:item.summary ? summary(row.summary) : '', ...(item.source===redditSource?{spanishSummary:summary(row.spanishSummary)}:{})};
+    const translation:Translation={originalTitle:item.title,originalSummary:item.summary,title:row.title.trim(),summary:item.summary ? summary(rowSummary) : '', ...(item.source===redditSource?{spanishSummary:summary(row.spanishSummary)}:{})};
     if(!validTranslation(item,translation))return [];
     return [env.DB.prepare('UPDATE articles SET translation=? WHERE url=? AND payload=?').bind(JSON.stringify(translation),item.url,batch[id].payload)];
    });
@@ -190,8 +192,9 @@ async function translatePendingReverse(env:Env, now:number) {
    const validated=items.flatMap((item,id)=>{
     const matches=results.filter((r:any)=>(r.id===id||r.id===String(id)));
     const row=matches[0] as any;
-    if(matches.length!==1||typeof row.title!=='string'||!row.title.trim()||typeof row.summary!=='string'||(item.summary&&!row.summary.trim())) return [];
-    const translation:Translation={target:'es',originalTitle:item.title,originalSummary:item.summary,title:row.title.trim(),summary:item.summary ? summary(row.summary) : ''};
+    const rowSummary = typeof row.summary === 'string' ? row.summary : (!item.summary && row.summary == null ? '' : null);
+    if(matches.length!==1||typeof row.title!=='string'||!row.title.trim()||rowSummary===null||(item.summary&&!rowSummary.trim())) return [];
+    const translation:Translation={target:'es',originalTitle:item.title,originalSummary:item.summary,title:row.title.trim(),summary:item.summary ? summary(rowSummary) : ''};
     if(!validSpanishTranslation(item,translation))return [];
     return [env.DB.prepare('UPDATE articles SET translation=? WHERE url=? AND payload=?').bind(JSON.stringify(translation),item.url,batch[id].payload)];
    });

@@ -1,7 +1,9 @@
 import { XMLParser } from 'fast-xml-parser';
 import * as he from 'he';
 import { classify, type Section } from './sections';
-import { newsprSource, type Source } from './sources';
+import type { Source } from './sources';
+// Literal, not imported from ./sources: sources.ts pulls in the Tu Noticia PR adapter, which imports this module, and a value import here would make that cycle fail when the adapter is the entry point.
+const newsprSource = 'newspr';
 export interface Item { originalLanguage?: 'en'|'es'; url: string; source: string; title: string; summary: string; image: string; time: number; observed: boolean; section: Section; reason: string; /** Feed <category> labels, kept (news.pr only) so re-classification reproduces the ingest-time section. */ categories?: string[]; }
 export const plain = (s: string) => he.decode(s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
 export function summary(s: string): string {
@@ -26,6 +28,8 @@ export function publisherPlaceholder(value: string): boolean {
  if (!safe) return false;
  try {
   const u = new URL(safe);
+  // Tu Noticia PR's lazy-load stub, default card and logo (verified 2026-11-29): site chrome, never a story photo.
+  if (/^(?:www\.)?tunoticiapr\.com$/.test(u.hostname)) return ['/img2020/img.png', '/img/notm.png', '/img2020/logo_tunoticiapr.png'].includes(u.pathname);
   return u.protocol === 'https:' && u.hostname === 'www.metro.pr' && u.pathname === '/og-default.jpg';
  } catch { return false; }
 }
@@ -33,7 +37,7 @@ export function canonical(value: string, base: string): string {
  const safe = safeUrl(value, base); if (!safe) return '';
  const u = new URL(safe); u.hash = '';
  for (const key of [...u.searchParams.keys()]) if (/^utm_/i.test(key) || key === 'fbclid') u.searchParams.delete(key);
- if (u.hostname === 'news.pr') u.pathname = u.pathname.replace(/\/+$/, '') || '/';
+ if (['news.pr', 'tunoticiatv.com', 'www.tunoticiatv.com', 'tunoticiapr.com', 'www.tunoticiapr.com'].includes(u.hostname)) u.pathname = u.pathname.replace(/\/+$/, '') || '/';
  else if (!/\.[a-z0-9]{1,8}$/i.test(u.pathname)) u.pathname = u.pathname.replace(/\/+$/, '') + '/';
  return u.href;
 }

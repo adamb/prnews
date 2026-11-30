@@ -1,5 +1,6 @@
 import {diasporaSources} from './diaspora-sources';
 import {additionalSources} from './additional-sources';
+import {tunoticiaprSources} from './tunoticiapr';
 export interface Source {id:string;name:string;homepage:string;files:string[]}
 export const sources:Source[] = [
   { id: 'nimb', name: 'News is my Business', homepage: 'https://newsismybusiness.com', files: [] },
@@ -14,6 +15,7 @@ export const sources:Source[] = [
   { id: 'elvocero', name: 'El Vocero', homepage: 'https://www.elvocero.com', files: ['elvocero.xml'] },
   ...additionalSources,
   ...diasporaSources,
+  ...tunoticiaprSources,
 ];
 
 

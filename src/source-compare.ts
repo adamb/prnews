@@ -116,6 +116,7 @@ export const subscribedOn: Record<string, string> = {
   thecity: '2026-11-23',
   documented: '2026-11-23',
   nbclatino: '2026-11-23',
+  tunoticiapr: '2026-11-29',
 
 };
 
@@ -238,6 +239,7 @@ const COVERAGE: Record<string, [string, string]> = {
   pasquines: ['Feed registrado el 20 de noviembre de 2026. El medio publica en español e inglés; cada nota se trata en su propio idioma. Un día anterior sin artículo capturado es un guion.', 'Feed registered on November 20, 2026. The publisher writes in Spanish and English; each story is treated in its own language. A day before that with no captured article is a dash.'],
   wkaq: ['RSS de búsqueda, 50 artículos por consulta, registrado el 20 de noviembre de 2026. Un día anterior sin artículo capturado es un guion.', 'Search RSS, 50 items a check, registered on November 20, 2026. A day before that with no captured article is a dash.'],
   presencia: ['Feed registrado el 20 de noviembre de 2026. Un día anterior sin artículo capturado es un guion: todavía no lo consultábamos.', 'Feed registered on November 20, 2026. A day before that with no captured article is a dash: we were not checking it yet.'],
+  tunoticiapr: ['Portada pública en HTML (incluidos sus videos en tunoticiatv.com), registrada el 29 de noviembre de 2026. No ofrece un RSS de noticias utilizable. Un día anterior sin artículo capturado es un guion.', 'Public homepage HTML (including its videos on tunoticiatv.com), registered on November 29, 2026. The site offers no usable news RSS. A day before that with no captured article is a dash.'],
 };
 
 function topicName(slug: string, lang: Language): string {
