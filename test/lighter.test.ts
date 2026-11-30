@@ -1,5 +1,5 @@
 import {it,expect} from 'vitest';
-import {key,valid,rejection,sensitive,CAP} from '../src/lighter';
+import {articleEligible,key,valid,rejection,sensitive,CAP} from '../src/lighter';
 import type {Item} from '../src/parse';
 const item={url:'https://example.com/a',title:'Traffic delays',summary:'The agency reports traffic delays.'} as Item;
 it('separates content, URL and editions',()=>{
@@ -148,4 +148,65 @@ it('parses the sanitized real November 17 Workers AI responses',()=>{
   expect(valid(decode(response),original)).toBe(true);
   expect(sensitive(original.title+' '+original.summary)).toBe(false);
  }
+});
+
+it('withholds satire on fall-from-height and child-harm stories while allowing non-sensitive drops', async () => {
+ const now=Date.now();
+ const fallStory={
+  url:'https://jayfonseca.com/nina-de-3-anos-cae-de-balcon',
+  source:'jayfonseca',
+  title:'Niña de 3 años cae de balcón',
+  summary:'🚨 Una niña de 3 años cayó anoche desde el balcón de un apartamento en un segundo piso…',
+  image:'',
+  time:now,
+  observed:false,
+  section:'otras',
+  reason:'fallback',
+  originalLanguage:'es',
+ } as Item;
+ const suitStory={
+  url:'https://jayfonseca.com/burlington-demanda-al-mayaguez-mall',
+  source:'jayfonseca',
+  title:'BURLINGTON DEMANDA AL MAYAGÜEZ MALL',
+  summary:'🏬 Burlington demandó en el tribunal federal a los dueños del Mayagüez Mall y busca cobrarles alrededor de…',
+  image:'',
+  time:now,
+  observed:false,
+  section:'policiales',
+  reason:'keywords',
+  originalLanguage:'es',
+ } as Item;
+ expect(sensitive(fallStory.title+' '+fallStory.summary)).toBe(true);
+ expect(articleEligible(fallStory)).toBe(false);
+ expect(articleEligible(suitStory)).toBe(true);
+ const translations={
+  [fallStory.url]:{originalTitle:fallStory.title,originalSummary:fallStory.summary,title:'3-year-old girl falls from balcony',summary:'A 3-year-old girl fell from a second-floor apartment balcony'},
+  [suitStory.url]:{originalTitle:suitStory.title,originalSummary:suitStory.summary,title:'Burlington Sues Mayagüez Mall',summary:'Burlington sues Mayagüez Mall owners'},
+ };
+ for(const path of ['https://news.dev.pr/?source=jayfonseca','https://news.dev.pr/?source=jayfonseca&lang=en']) {
+  const html=await renderer.fetch(new Request(path),{items:[fallStory,suitStory],translations,feeds:[]}).text();
+  expect(html).toContain('nina-de-3-anos-cae-de-balcon');
+  expect(html).not.toContain(`data-lighter-url="${fallStory.url}"`);
+  expect(html).toContain(`data-lighter-url="${suitStory.url}"`);
+ }
+ for(const text of [
+  '3-year-old girl falls from balcony',
+  'A 3-year-old girl fell from a second-floor apartment balcony',
+  'Niña de tres años cae de un tercer piso en Caguas',
+  '“Es un milagro de Navidad”: niña de tres años sobrevive a caída de un segundo piso en Caguas',
+  'Niña de 3 años de edad cae al vacío desde apartamento en Caguas',
+  'Su madre alegó que estaba viendo televisión con un amigo cuando la menor caminó al balcón y se cayó.',
+  'Radican cargos a hombre por actos lascivos y maltrato contra una menor',
+  'Radican cargos por agresión sexual',
+  'Paciente permanece en estado crítico',
+  'Activan Alerta Amber tras desaparición',
+ ]) expect(sensitive(text),text).toBe(true);
+ for(const safeText of [
+  'Puerto Rico cae ante Uruguay y queda al borde de la eliminación',
+  'El precio de un apartamento cae un 5%',
+  'Building permits fell in October',
+  'Inflation falls to lowest level',
+  'Siete cambios de la NFL que pueden marcar la lucha por los playoffs',
+  'BURLINGTON DEMANDA AL MAYAGÜEZ MALL',
+ ]) expect(sensitive(safeText),safeText).toBe(false);
 });
