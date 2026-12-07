@@ -1,4 +1,4 @@
-import { localUrl, type Language } from './i18n';
+import { localUrl, parseLocalePath, storyIdFromPath, type Language } from './i18n';
 
 /** Proactive keyword-alert invitation on the public reading pages.
  *
@@ -76,8 +76,9 @@ const inviteClose = { es: 'Cerrar', en: 'Close' } as const;
  * (/stats, /comparar, /fuentes, /about, /hall), the signup page itself, every /alerts*
  * page (session-scoped, no-store) and all non-200 responses are excluded. */
 export function inviteEligible(pathname: string): boolean {
-	if (pathname === '/' || pathname === '/story' || pathname === '/search' || pathname === '/archive') return true;
-	return pathname.startsWith('/s/');
+	const { path } = parseLocalePath(pathname);
+	if (path === '/' || path === '/story' || storyIdFromPath(path) !== null || path === '/search' || path === '/archive') return true;
+	return path.startsWith('/s/');
 }
 
 /** All variant cards, hidden by the server; the client script reveals exactly one. */

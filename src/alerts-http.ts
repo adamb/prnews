@@ -27,7 +27,7 @@ import { faviconLinks } from './favicon';
 import { copyrightNotice } from './copyright';
 import { css } from './styles';
 import { FONT_PATH } from './font';
-import { englishSections, localUrl } from './i18n';
+import { englishSections, localUrl, parseLocalePath } from './i18n';
 import { navigationSections, primarySection } from './sections';
 
 /** Same two inline scripts as the public masthead. Hashes are the CSP allow-list; no other
@@ -65,7 +65,7 @@ function render(title: string, body: string, options: { lang: Language; status?:
 	const sectionName = (slug: string, name: string) => lang === 'en' ? englishSections[primarySection(slug)] ?? name : navigationSections.find(([s]) => s === primarySection(slug))?.[1] ?? name;
 	const sectionLink = (slug: string, name: string, extra = '') => `<a ${extra}href="${localUrl('/s/' + slug, lang)}">${sectionName(slug, name)}</a>`;
 	const contact = 'prnews@code.pr';
-	const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex, nofollow"><title>${title} · news.dev.pr</title>${faviconLinks}<link rel="preload" href="${FONT_PATH}" as="font" type="font/woff2" crossorigin><style>${css}${alertExtras}</style><script>${alertThemeBoot}</script></head><body><a class="skip" href="#contenido">${t('Ir al contenido', 'Skip to content')}</a><header class="wrap masthead"><div><a class="brand" href="${home}">news<b>.dev.pr</b></a><div class="tagline">${t('Noticias de Puerto Rico', 'Puerto Rico News')}</div></div><div class="mast-tools"><form class="header-search" action="/search" method="get" role="search"><input type="hidden" name="lang" value="${lang}"><label class="visually-hidden" for="site-search">${t('Buscar noticias', 'Search news')}</label><label class="search-open" for="site-search" aria-hidden="true">${searchIcon}</label><div><input id="site-search" name="q" type="search" maxlength="200" placeholder="${t('Buscar noticias…', 'Search news…')}"><button type="submit" aria-label="${t('Buscar noticias', 'Search news')}">${searchIcon}</button></div></form><a class="alerts-link" href="${alertsHref}" aria-current="page">${t('Mis alertas', 'My alerts')}</a><a class="alerts-link" href="${localUrl('/sugerir', lang)}">${t('Sugerir', 'Suggest')}</a><nav class="languages" aria-label="${t('Idioma', 'Language')}"><a href="${localUrl('/alerts', 'es')}" lang="es" hreflang="es" aria-current="${lang === 'es'}">Español</a><a href="${localUrl('/alerts', 'en')}" lang="en" hreflang="en" aria-current="${lang === 'en'}">English</a></nav><button id="theme" type="button" aria-label="${t('Cambiar tema claro u oscuro', 'Toggle light or dark theme')}" title="${t('Cambiar tema claro u oscuro', 'Toggle light or dark theme')}">${themeIcon}</button></div></header><nav class="nav" aria-label="${t('Secciones', 'Sections')}"><div class="wrap navrow"><div class="tabs"><a href="${home}">${t('Portada', 'Top Stories')}</a>${navigationSections.slice(0, 3).map(([slug, name]) => sectionLink(slug, name)).join('')}</div><details class="more-nav"><summary>${t('Más secciones', 'More sections')}</summary><div>${navigationSections.slice(0, 3).map(([slug, name]) => sectionLink(slug, name, 'class="narrow-only" ')).join('')}${navigationSections.slice(3).map(([slug, name]) => sectionLink(slug, name)).join('')}<a class="alerts-sheet" href="${alertsHref}" aria-current="page">${t('Mis alertas', 'My alerts')}</a><a class="alerts-sheet" href="${localUrl('/sugerir', lang)}">${t('Sugerir fuente', 'Suggest a source')}</a></div></details></div></nav><main id="contenido" class="wrap"><div class="alerts-page"><h1>${title}</h1>${body}<p><a href="https://news.dev.pr/?lang=${lang}">${t('Volver', 'Back')}</a></p></div></main><footer><div class="wrap digest-footer"><div><h2><a href="${localUrl('/signup', lang)}">${t('Alertas por palabra clave', 'Keyword alerts')}</a></h2><p>${t('Recibe por correo las noticias que coinciden con tu frase; sin contraseñas y máximo un correo por hora. ', 'Get email matches for your phrase; passwordless, at most one email per hour. ')}<a href="${alertsHref}">${t('Mis alertas', 'My alerts')}</a></p></div></div><div class="wrap"><span>${copyrightNotice(lang)}</span><div class="links"><a href="${localUrl('/archive', lang)}">${t('Archivo', 'Archive')}</a><a href="${localUrl('/fuentes', lang)}">${t('Fuentes', 'Sources')}</a><a href="${localUrl('/sugerir', lang)}">${t('Sugerir fuente', 'Suggest a source')}</a><a href="${localUrl('/stats', lang)}">${t('Estadísticas', 'Stats')}</a><a href="${localUrl('/comparar', lang)}">${t('Medios', 'Outlets')}</a><a href="${localUrl('/hall', lang)}">${t('Salón de la fama', 'Hall of fame')}</a><a href="${localUrl('/about', lang)}">${t('Acerca de', 'About')}</a><a href="mailto:${contact}">${contact}</a><a href="/feed">RSS</a></div></div></footer><script>${alertThemeToggle}</script></body></html>`;
+	const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex, nofollow"><title>${title} · news.dev.pr</title>${faviconLinks}<link rel="preload" href="${FONT_PATH}" as="font" type="font/woff2" crossorigin><style>${css}${alertExtras}</style><script>${alertThemeBoot}</script></head><body><a class="skip" href="#contenido">${t('Ir al contenido', 'Skip to content')}</a><header class="wrap masthead"><div><a class="brand" href="${home}">news<b>.dev.pr</b></a><div class="tagline">${t('Noticias de Puerto Rico', 'Puerto Rico News')}</div></div><div class="mast-tools"><form class="header-search" action="${localUrl('/search', lang)}" method="get" role="search"><label class="visually-hidden" for="site-search">${t('Buscar noticias', 'Search news')}</label><label class="search-open" for="site-search" aria-hidden="true">${searchIcon}</label><div><input id="site-search" name="q" type="search" maxlength="200" placeholder="${t('Buscar noticias…', 'Search news…')}"><button type="submit" aria-label="${t('Buscar noticias', 'Search news')}">${searchIcon}</button></div></form><a class="alerts-link" href="${alertsHref}" aria-current="page">${t('Mis alertas', 'My alerts')}</a><a class="alerts-link" href="${localUrl('/sugerir', lang)}">${t('Sugerir', 'Suggest')}</a><nav class="languages" aria-label="${t('Idioma', 'Language')}"><a href="${localUrl('/alerts', 'es')}" lang="es" hreflang="es" aria-current="${lang === 'es'}">Español</a><a href="${localUrl('/alerts', 'en')}" lang="en" hreflang="en" aria-current="${lang === 'en'}">English</a></nav><button id="theme" type="button" aria-label="${t('Cambiar tema claro u oscuro', 'Toggle light or dark theme')}" title="${t('Cambiar tema claro u oscuro', 'Toggle light or dark theme')}">${themeIcon}</button></div></header><nav class="nav" aria-label="${t('Secciones', 'Sections')}"><div class="wrap navrow"><div class="tabs"><a href="${home}">${t('Portada', 'Top Stories')}</a>${navigationSections.slice(0, 3).map(([slug, name]) => sectionLink(slug, name)).join('')}</div><details class="more-nav"><summary>${t('Más secciones', 'More sections')}</summary><div>${navigationSections.slice(0, 3).map(([slug, name]) => sectionLink(slug, name, 'class="narrow-only" ')).join('')}${navigationSections.slice(3).map(([slug, name]) => sectionLink(slug, name)).join('')}<a class="alerts-sheet" href="${alertsHref}" aria-current="page">${t('Mis alertas', 'My alerts')}</a><a class="alerts-sheet" href="${localUrl('/sugerir', lang)}">${t('Sugerir fuente', 'Suggest a source')}</a></div></details></div></nav><main id="contenido" class="wrap"><div class="alerts-page"><h1>${title}</h1>${body}<p><a href="https://news.dev.pr${localUrl('/', lang)}">${t('Volver', 'Back')}</a></p></div></main><footer><div class="wrap digest-footer"><div><h2><a href="${localUrl('/signup', lang)}">${t('Alertas por palabra clave', 'Keyword alerts')}</a></h2><p>${t('Recibe por correo las noticias que coinciden con tu frase; sin contraseñas y máximo un correo por hora. ', 'Get email matches for your phrase; passwordless, at most one email per hour. ')}<a href="${alertsHref}">${t('Mis alertas', 'My alerts')}</a></p></div></div><div class="wrap"><span>${copyrightNotice(lang)}</span><div class="links"><a href="${localUrl('/archive', lang)}">${t('Archivo', 'Archive')}</a><a href="${localUrl('/fuentes', lang)}">${t('Fuentes', 'Sources')}</a><a href="${localUrl('/sugerir', lang)}">${t('Sugerir fuente', 'Suggest a source')}</a><a href="${localUrl('/stats', lang)}">${t('Estadísticas', 'Stats')}</a><a href="${localUrl('/comparar', lang)}">${t('Medios', 'Outlets')}</a><a href="${localUrl('/hall', lang)}">${t('Salón de la fama', 'Hall of fame')}</a><a href="${localUrl('/about', lang)}">${t('Acerca de', 'About')}</a><a href="mailto:${contact}">${contact}</a><a href="/feed">RSS</a></div></div></footer><script>${alertThemeToggle}</script></body></html>`;
 	return new Response(html, { status: options.status ?? 200, headers: base(options.headers, options.csp ?? CSP_PLAIN) });
 }
 const result = (lang: Language, message: string, status = 200) => render(translate(lang)('Alertas', 'Alerts'), `<p>${message}</p>`, { lang, status });
@@ -73,7 +73,7 @@ const result = (lang: Language, message: string, status = 200) => render(transla
 /** Same explanation for every valid email-only request; never disclose account state. */
 function signinResult(lang: Language): Response {
  const t = translate(lang);
- return result(lang, `${t('Si ya creaste una alerta, revisa tu correo para el enlace de acceso o de confirmación. Si tienes una confirmación vigente, usa ese correo anterior: no enviamos otra copia.', 'If you previously created an alert, check your email for a sign-in or confirmation link. If a confirmation is still valid, use that earlier email; we do not send another copy.')}</p><p><a href="/signup?lang=${lang}">${t('¿Primera vez? Crea una alerta con tu correo y una palabra clave.', 'First time? Create an alert with your email and a keyword.')}</a>`, 202);
+ return result(lang, `${t('Si ya creaste una alerta, revisa tu correo para el enlace de acceso o de confirmación. Si tienes una confirmación vigente, usa ese correo anterior: no enviamos otra copia.', 'If you previously created an alert, check your email for a sign-in or confirmation link. If a confirmation is still valid, use that earlier email; we do not send another copy.')}</p><p><a href="${localUrl('/signup', lang)}">${t('¿Primera vez? Crea una alerta con tu correo y una palabra clave.', 'First time? Create an alert with your email and a keyword.')}</a>`, 202);
 }
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -87,7 +87,7 @@ const retained = (value: string | undefined, cap: number) => escapeHtml((value ?
 function blockedOriginPage(lang: 'es' | 'en', surface: '/signup' | '/alerts'): Response {
 	const es = lang !== 'en';
 	const t = (a: string, b: string) => es ? a : b;
-	const body = `<p class="banner">${t('El envío se detuvo en la verificación de origen: llegó desde una página o dominio distinto de este sitio, así que se descartó y no se registró nada.', 'Your submission stopped at the origin check: it arrived from a page or domain other than this site, so it was discarded and nothing was recorded.')}</p><p><a href="${surface}${lang === 'en' ? '?lang=en' : ''}">${t('Abre el formulario aquí y envíalo desde esta misma página.', 'Open the form here and submit it from this same page.')}</a></p><p class="muted">${t('Si estás en un visor integrado (previsualizaciones o apps), copia este enlace y ábrelo en tu navegador.', 'If you are in an embedded viewer (previews or apps), copy this link and open it in your browser.')}</p>`;
+	const body = `<p class="banner">${t('El envío se detuvo en la verificación de origen: llegó desde una página o dominio distinto de este sitio, así que se descartó y no se registró nada.', 'Your submission stopped at the origin check: it arrived from a page or domain other than this site, so it was discarded and nothing was recorded.')}</p><p><a href="${localUrl(surface, lang)}">${t('Abre el formulario aquí y envíalo desde esta misma página.', 'Open the form here and submit it from this same page.')}</a></p><p class="muted">${t('Si estás en un visor integrado (previsualizaciones o apps), copia este enlace y ábrelo en tu navegador.', 'If you are in an embedded viewer (previews or apps), copy this link and open it in your browser.')}</p>`;
 	return render(t('Alertas', 'Alerts'), body, { lang, status: 403 });
 }
 
@@ -100,7 +100,7 @@ function captchaRetryPage(env: AlertEnv, lang: 'es' | 'en', surface: 'signup' | 
 	const t = (a: string, b: string) => es ? a : b;
 	const banner = t('No pudimos verificar tu envío: el desafío antiabuso faltaba, venció o falló (también puede ser una interrupción de red). No se registró nada; tus datos están abajo, revísalos y vuelve a enviar.', 'We could not verify your submission: the anti-abuse challenge was missing, expired, or failed (possibly a network interruption). Nothing was recorded; your details are below — review them and submit again.');
 	const publicOk = turnstileRenderConfigured(env);
-	const backHref = `${surface === 'signup' ? '/signup' : '/alerts'}${lang === 'en' ? '?lang=en' : ''}`;
+	const backHref = localUrl(surface === 'signup' ? '/signup' : '/alerts', lang);
 	if (!publicOk) return render(t('Alertas', 'Alerts'), `<p class="banner">${banner}</p><p><a href="${backHref}">${t('Abrir el formulario.', 'Open the form.')}</a></p>`, { lang, status: 400 });
 	const honeypot = `<input type="text" name="x_presencia" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:0;width:0">`;
 	const phraseField = surface === 'signup'
@@ -108,7 +108,7 @@ function captchaRetryPage(env: AlertEnv, lang: 'es' | 'en', surface: 'signup' | 
 		: '';
 	const action = surface === 'signup' ? '/alerts/signup' : '/alerts/signin';
 	const note = t('Este aviso se refiere solo al desafío antiabuso; no dice nada sobre tu correo.', 'This notice is about the anti-abuse challenge only; it says nothing about your email address.');
-	const form = `<form method="post" action="${action}${lang === 'en' ? '?lang=en' : ''}"><input type="hidden" name="lang" value="${lang}">${honeypot}<div class="row"><label>${t('Correo electrónico', 'Email')} <input type="email" name="email" required maxlength="254" autocomplete="email" value="${email}"></label></div>${phraseField}${turnstileWidget(env.TURNSTILE_SITE_KEY!, surface)}<div class="row"><button type="submit">${t('Enviar de nuevo', 'Submit again')}</button></div></form><p class="muted">${note}</p>`;
+	const form = `<form method="post" action="${localUrl(action, lang)}"><input type="hidden" name="lang" value="${lang}">${honeypot}<div class="row"><label>${t('Correo electrónico', 'Email')} <input type="email" name="email" required maxlength="254" autocomplete="email" value="${email}"></label></div>${phraseField}${turnstileWidget(env.TURNSTILE_SITE_KEY!, surface)}<div class="row"><button type="submit">${t('Enviar de nuevo', 'Submit again')}</button></div></form><p class="muted">${note}</p>`;
 	return render(t('Alertas', 'Alerts'), `<p class="banner">${banner}</p>${form}`, { lang, status: 400, csp: CSP_FORM });
 }
 
@@ -209,9 +209,9 @@ function signinPage(env: AlertEnv, lang: 'es' | 'en'): Response {
 	const publicOk = turnstileRenderConfigured(env);
 	const widget = publicOk ? turnstileWidget(env.TURNSTILE_SITE_KEY!, 'signin') : '';
 	const form = publicOk
-		? `<form method="post" action="/alerts/signin?lang=${lang}"><input type="hidden" name="lang" value="${lang}"><input type="text" name="x_presencia" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:0;width:0"><div class="row"><label>${t('Correo electrónico', 'Email')} <input type="email" name="email" required maxlength="254" autocomplete="email"></label></div>${widget}<div class="row"><button type="submit">${t('Enviarme un enlace', 'Email me a link')}</button></div></form>`
+		? `<form method="post" action="${localUrl('/alerts/signin', lang)}"><input type="hidden" name="lang" value="${lang}"><input type="text" name="x_presencia" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:0;width:0"><div class="row"><label>${t('Correo electrónico', 'Email')} <input type="email" name="email" required maxlength="254" autocomplete="email"></label></div>${widget}<div class="row"><button type="submit">${t('Enviarme un enlace', 'Email me a link')}</button></div></form>`
 		: `<p>${t('El acceso de nuevo ingreso está pausado temporalmente. No se aceptan solicitudes de enlaces hasta que se restablezca la verificación. Si ya tienes alertas activas, siguen funcionando.', 'New sign-ins are temporarily paused. Link requests are not accepted until verification is restored. If you already have active alerts, they keep working.')}</p>`;
-	return render(t('Mis alertas', 'My alerts'), `<p class="muted">${t('Para acceder a una alerta que ya creaste, ingresa tu correo. Si todavía no lo confirmaste, puedes recuperar la confirmación aquí. No necesitas escribir de nuevo tus palabras clave.', 'To access an alert you already created, enter your email. If you have not confirmed it yet, you can recover your confirmation here. You do not need to enter your keywords again.')}</p>${form}<p class="muted"><a href="/signup?lang=${lang}">${t('¿Primera vez? Crea una alerta por palabra clave.', 'First time? Create a keyword alert.')}</a></p>`, { lang, csp: CSP_FORM });
+	return render(t('Mis alertas', 'My alerts'), `<p class="muted">${t('Para acceder a una alerta que ya creaste, ingresa tu correo. Si todavía no lo confirmaste, puedes recuperar la confirmación aquí. No necesitas escribir de nuevo tus palabras clave.', 'To access an alert you already created, enter your email. If you have not confirmed it yet, you can recover your confirmation here. You do not need to enter your keywords again.')}</p>${form}<p class="muted"><a href="${localUrl('/signup', lang)}">${t('¿Primera vez? Crea una alerta por palabra clave.', 'First time? Create a keyword alert.')}</a></p>`, { lang, csp: CSP_FORM });
 }
 
 function managePage(email: string, lang: 'es' | 'en', csrf: string, watchers: { id: string; phrase: string; tokens: string; status: string; created_at: number }[]): Response {
@@ -224,9 +224,9 @@ function managePage(email: string, lang: 'es' | 'en', csrf: string, watchers: { 
 		const toggleAction = paused ? 'resume' : 'pause';
 		const phrase = escapeHtml(w.phrase);
 		const fields = `<input type="hidden" name="csrf" value="${escapeHtml(csrf)}"><input type="hidden" name="id" value="${escapeHtml(w.id)}">`;
-		return `<section class="watcher"><div class="phrase"><strong>${phrase}</strong> <span class="muted">${paused ? t('· pausada', '· paused') : t('· activa', '· active')}</span></div><details class="watcher-edit"><summary>${t('Editar', 'Edit')}</summary><form method="post" action="/alerts/watcher?lang=${lang}">${fields}<input type="hidden" name="action" value="edit"><div class="row"><label>${t('Editar frase', 'Edit phrase')} <input type="text" name="phrase" maxlength="120" required value="${phrase}"></label></div><div class="actions"><button type="submit">${t('Guardar cambios', 'Save changes')}</button><a href="/alerts?lang=${lang}">${t('Cancelar', 'Cancel')}</a></div></form></details><form class="actions" method="post" action="/alerts/watcher?lang=${lang}">${fields}<button type="submit" name="action" value="${toggleAction}">${paused ? t('Reactivar', 'Resume') : t('Pausar', 'Pause')}</button><button type="submit" name="action" value="delete">${t('Eliminar', 'Delete')}</button></form></section>`;
+		return `<section class="watcher"><div class="phrase"><strong>${phrase}</strong> <span class="muted">${paused ? t('· pausada', '· paused') : t('· activa', '· active')}</span></div><details class="watcher-edit"><summary>${t('Editar', 'Edit')}</summary><form method="post" action="${localUrl('/alerts/watcher', lang)}">${fields}<input type="hidden" name="action" value="edit"><div class="row"><label>${t('Editar frase', 'Edit phrase')} <input type="text" name="phrase" maxlength="120" required value="${phrase}"></label></div><div class="actions"><button type="submit">${t('Guardar cambios', 'Save changes')}</button><a href="${localUrl('/alerts', lang)}">${t('Cancelar', 'Cancel')}</a></div></form></details><form class="actions" method="post" action="${localUrl('/alerts/watcher', lang)}">${fields}<button type="submit" name="action" value="${toggleAction}">${paused ? t('Reactivar', 'Resume') : t('Pausar', 'Pause')}</button><button type="submit" name="action" value="delete">${t('Eliminar', 'Delete')}</button></form></section>`;
 	}).join('');
-	const html = `<p class="signed-in">${t('Sesión iniciada como', 'Signed in as')} <strong>${escapeHtml(email)}</strong></p><p class="muted">${t('Recibes máximo un correo por hora con las noticias que coinciden con tus frases, en titulares y extractos, originales o traducidos.', 'You get at most one email per hour with stories matching your phrases, in headlines and excerpts, original or translated.')}</p>${canAdd ? `<h2>${t('Añadir una alerta nueva', 'Add a new alert')}</h2><p>${t('Crear una alerta aquí selecciona la edición original para todos tus próximos correos. Puede incluir originales en inglés.', 'Creating an alert here selects English for all your future alert batches. Stories await validated English translations.')}</p><form class="add-alert" method="post" action="/alerts/watcher?lang=${lang}"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="action" value="add"><div class="row"><label>${t('Palabra o frase', 'Keyword or phrase')} <input type="text" name="phrase" maxlength="120" required placeholder="${t('p. ej. Act 60', 'e.g. Act 60')}"></label></div><div class="row"><button type="submit">${t('Crear alerta', 'Create alert')}</button></div></form>` : `<p class="muted">${t('Alcanzaste el máximo de alertas activas.', 'You reached the maximum number of alerts.')}</p>`}<h2>${t('Tus alertas', 'Your alerts')}</h2>${rows || `<p>${t('Todavía no tienes alertas. Crea una arriba.', 'You have no alerts yet. Create one above.')}</p>`}<div class="account-actions"><form method="post" action="/alerts/pauseall?lang=${lang}"><input type="hidden" name="csrf" value="${csrf}"><button type="submit">${t('Pausar todas', 'Pause all')}</button></form><form method="post" action="/alerts/unsubscribeall?lang=${lang}"><input type="hidden" name="csrf" value="${csrf}"><button type="submit">${t('Cancelar todas mis alertas', 'Unsubscribe from all')}</button></form></div><p class="muted">${t('Las fechas de activación evitan que frases nuevas juzguen noticias viejas.', 'Activation watermarks keep new phrases from judging old stories.')}</p>`;
+	const html = `<p class="signed-in">${t('Sesión iniciada como', 'Signed in as')} <strong>${escapeHtml(email)}</strong></p><p class="muted">${t('Recibes máximo un correo por hora con las noticias que coinciden con tus frases, en titulares y extractos, originales o traducidos.', 'You get at most one email per hour with stories matching your phrases, in headlines and excerpts, original or translated.')}</p>${canAdd ? `<h2>${t('Añadir una alerta nueva', 'Add a new alert')}</h2><p>${t('Crear una alerta aquí selecciona la edición original para todos tus próximos correos. Puede incluir originales en inglés.', 'Creating an alert here selects English for all your future alert batches. Stories await validated English translations.')}</p><form class="add-alert" method="post" action="${localUrl('/alerts/watcher', lang)}"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="action" value="add"><div class="row"><label>${t('Palabra o frase', 'Keyword or phrase')} <input type="text" name="phrase" maxlength="120" required placeholder="${t('p. ej. Act 60', 'e.g. Act 60')}"></label></div><div class="row"><button type="submit">${t('Crear alerta', 'Create alert')}</button></div></form>` : `<p class="muted">${t('Alcanzaste el máximo de alertas activas.', 'You reached the maximum number of alerts.')}</p>`}<h2>${t('Tus alertas', 'Your alerts')}</h2>${rows || `<p>${t('Todavía no tienes alertas. Crea una arriba.', 'You have no alerts yet. Create one above.')}</p>`}<div class="account-actions"><form method="post" action="${localUrl('/alerts/pauseall', lang)}"><input type="hidden" name="csrf" value="${csrf}"><button type="submit">${t('Pausar todas', 'Pause all')}</button></form><form method="post" action="${localUrl('/alerts/unsubscribeall', lang)}"><input type="hidden" name="csrf" value="${csrf}"><button type="submit">${t('Cancelar todas mis alertas', 'Unsubscribe from all')}</button></form></div><p class="muted">${t('Las fechas de activación evitan que frases nuevas juzguen noticias viejas.', 'Activation watermarks keep new phrases from judging old stories.')}</p>`;
 	return render(t('Mis alertas', 'My alerts'), html, { lang, csp: CSP_FORM });
 }
 
@@ -234,75 +234,76 @@ function managePage(email: string, lang: 'es' | 'en', csrf: string, watchers: { 
 
 export async function alertsRoute(request: Request, env: AlertEnv): Promise<Response | undefined> {
 	const url = new URL(request.url);
-	if (url.pathname !== '/alerts' && !url.pathname.startsWith('/alerts/')) return undefined;
+	const { lang: pathLang, path } = parseLocalePath(url.pathname);
+	if (path !== '/alerts' && !path.startsWith('/alerts/')) return undefined;
 	if (request.method === 'HEAD') return new Response(null, { headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' } });
-	let lang: Language = url.searchParams.get('lang') === 'en' ? 'en' : 'es';
+	let lang: Language = pathLang === 'en' || url.searchParams.get('lang') === 'en' ? 'en' : 'es';
 	const t = (es: string, en: string) => translate(lang)(es, en);
 	const ip = ipOf(request);
 	try {
 		/* ---- public abuse endpoints ---- */
-		if (url.pathname === '/alerts/signup' && request.method !== 'POST')
+		if (path === '/alerts/signup' && request.method !== 'POST')
 			return result(lang, t('Usa el formulario en /signup.', 'Use the form at /signup.'), 405);
-		if (url.pathname === '/alerts/signin' && request.method !== 'POST') {
-			if (request.method === 'GET') return redirect(`/alerts?lang=${lang}`);
+		if (path === '/alerts/signin' && request.method !== 'POST') {
+			if (request.method === 'GET') return redirect(localUrl('/alerts', lang));
 			return result(lang, t('Método no permitido.', 'Method not allowed.'), 405);
 		}
-		if (url.pathname === '/alerts/signup' && request.method === 'POST') {
+		if (path === '/alerts/signup' && request.method === 'POST') {
 			const origin = sameOriginGate(request);
 			if (!origin.allow) { console.error('alerts_gate same-origin /alerts/signup ' + origin.why); return blockedOriginPage(lang, '/signup'); }
 			const form = await readForm(request);
-			if (!form) { console.error('alerts_gate unreadable-form', url.pathname); return result(lang, t('Solicitud no válida.', 'Invalid request.'), 400); }
-			if (!url.searchParams.has('lang')) lang = form.lang === 'en' ? 'en' : 'es';
+			if (!form) { console.error('alerts_gate unreadable-form', path); return result(lang, t('Solicitud no válida.', 'Invalid request.'), 400); }
+			if (!url.searchParams.has('lang') && pathLang !== 'en') lang = form.lang === 'en' ? 'en' : 'es';
 			const verdict: Verdict = await subscribe(env, {
 				email: form.email ?? '', phrase: form.phrase ?? '', language: lang, captcha: form['cf-turnstile-response'], honeypot: (form['x_presencia'] || form.company || form.website || '').trim(), ip,
 			});
-			if (verdict.status === 'invalid-email') return result(lang, `${t('Ingresa un correo válido.', 'Enter a valid email address.')} <a href="/signup?lang=${lang}">${t('Reintentar', 'Try again')}</a>`, 400);
-			if (verdict.status === 'invalid-phrase') return result(lang, `${t('Máximo 120 caracteres; incluye una palabra de 2–48 letras o números, p. ej. Act 60.', 'Maximum 120 characters; include a word of 2–48 letters or numbers, e.g. Act 60.')} <a href="/signup?lang=${lang}">${t('Reintentar', 'Try again')}</a>`, 400);
+			if (verdict.status === 'invalid-email') return result(lang, `${t('Ingresa un correo válido.', 'Enter a valid email address.')} <a href="${localUrl('/signup', lang)}">${t('Reintentar', 'Try again')}</a>`, 400);
+			if (verdict.status === 'invalid-phrase') return result(lang, `${t('Máximo 120 caracteres; incluye una palabra de 2–48 letras o números, p. ej. Act 60.', 'Maximum 120 characters; include a word of 2–48 letters or numbers, e.g. Act 60.')} <a href="${localUrl('/signup', lang)}">${t('Reintentar', 'Try again')}</a>`, 400);
 			if (verdict.status === 'unavailable') return result(lang, t('El servicio de alertas no está disponible temporalmente.', 'The alerts service is temporarily unavailable.'), 503);
 			if (verdict.status === 'captcha-retry') return captchaRetryPage(env, lang, 'signup', retained(form.email, 254), retained(form.phrase, 120));
 			return result(lang, t('Si corresponde, recibirás un correo. Revisa tu bandeja.', 'If eligible, an email will arrive; check your inbox.'), 202);
 		}
-		if (url.pathname === '/alerts/signin' && request.method === 'POST') {
+		if (path === '/alerts/signin' && request.method === 'POST') {
 			const origin = sameOriginGate(request);
 			if (!origin.allow) { console.error('alerts_gate same-origin /alerts/signin ' + origin.why); return blockedOriginPage(lang, '/alerts'); }
 			const form = await readForm(request);
 			if (!form) return result(lang, t('Solicitud no válida.', 'Invalid request.'), 400);
-			if (!url.searchParams.has('lang')) lang = form.lang === 'en' ? 'en' : 'es';
+			if (!url.searchParams.has('lang') && pathLang !== 'en') lang = form.lang === 'en' ? 'en' : 'es';
 			const verdict = await requestSignin(env, { email: form.email ?? '', language: lang, captcha: form['cf-turnstile-response'], honeypot: (form['x_presencia'] || form.company || form.website || '').trim(), ip });
-			if (verdict.status === 'invalid-email') return result(lang, `${t('Ingresa un correo válido.', 'Enter a valid email address.')} <a href="/alerts?lang=${lang}">${t('Reintentar', 'Try again')}</a>`, 400);
+			if (verdict.status === 'invalid-email') return result(lang, `${t('Ingresa un correo válido.', 'Enter a valid email address.')} <a href="${localUrl('/alerts', lang)}">${t('Reintentar', 'Try again')}</a>`, 400);
 			if (verdict.status === 'unavailable') return result(lang, t('El servicio de alertas no está disponible temporalmente.', 'The alerts service is temporarily unavailable.'), 503);
 			if (verdict.status === 'captcha-retry') return captchaRetryPage(env, lang, 'signin', retained(form.email, 254), '');
 			return signinResult(lang);
 		}
 		/* ---- one-time token redemption pages ---- */
-		if (url.pathname === '/alerts/confirm' && request.method === 'GET') {
+		if (path === '/alerts/confirm' && request.method === 'GET') {
 			const outcome = await confirm(env, url.searchParams.get('token') ?? '');
-			if (outcome.status === 'confirmed') return redirect(`/alerts?lang=${lang}`, sessionCookie(request, outcome.session.secret, Math.floor((outcome.session.expiresAt - Date.now()) / 1000)));
+			if (outcome.status === 'confirmed') return redirect(localUrl('/alerts', lang), sessionCookie(request, outcome.session.secret, Math.floor((outcome.session.expiresAt - Date.now()) / 1000)));
 			const session = await sessionFromCookie(env, cookieValue(request, ALERTS_COOKIE));
-			if (session) return redirect(`/alerts?lang=${lang}`);
-			return render(t('Alertas', 'Alerts'), `<p>${t('Este enlace no abrió una sesión: puede haber vencido, haberse usado o estar incompleto. Este mensaje no confirma la activación de tus alertas.', 'This link did not open a session: it may be expired, already used, or incomplete. This message does not confirm that your alerts are active.')}</p><p><a href="/alerts?lang=${lang}">${t('Mis alertas', 'My alerts')}</a> — ${t('Solicita un enlace de acceso o recupera tu confirmación por correo, sin contraseña.', 'Request a sign-in link or recover your confirmation by email, without a password.')}</p>`, { lang });
+			if (session) return redirect(localUrl('/alerts', lang));
+			return render(t('Alertas', 'Alerts'), `<p>${t('Este enlace no abrió una sesión: puede haber vencido, haberse usado o estar incompleto. Este mensaje no confirma la activación de tus alertas.', 'This link did not open a session: it may be expired, already used, or incomplete. This message does not confirm that your alerts are active.')}</p><p><a href="${localUrl('/alerts', lang)}">${t('Mis alertas', 'My alerts')}</a> — ${t('Solicita un enlace de acceso o recupera tu confirmación por correo, sin contraseña.', 'Request a sign-in link or recover your confirmation by email, without a password.')}</p>`, { lang });
 		}
-		if ((url.pathname === '/alerts/in' || url.pathname === '/alerts/m') && request.method === 'GET') {
-			const purpose = url.pathname === '/alerts/in' ? 'signin' : 'manage';
+		if ((path === '/alerts/in' || path === '/alerts/m') && request.method === 'GET') {
+			const purpose = path === '/alerts/in' ? 'signin' : 'manage';
 			const outcome = await useMagicLink(env, url.searchParams.get('token') ?? '', purpose);
-			if (outcome.status === 'session') return redirect(`/alerts?lang=${lang}`, sessionCookie(request, outcome.session.secret, Math.floor((outcome.session.expiresAt - Date.now()) / 1000)));
+			if (outcome.status === 'session') return redirect(localUrl('/alerts', lang), sessionCookie(request, outcome.session.secret, Math.floor((outcome.session.expiresAt - Date.now()) / 1000)));
 			return result(lang, t('Enlace no válido, vencido o ya usado. Solicita uno nuevo.', 'Link invalid, expired, or already used.'));
 		}
 		/* ---- unsubscribe capability (GET for mail clients is deliberate; POST identical) ---- */
-		if (url.pathname === '/alerts/out' && ['GET', 'POST'].includes(request.method)) {
+		if (path === '/alerts/out' && ['GET', 'POST'].includes(request.method)) {
 			await closeByUnsubscribeHash(env, url.searchParams.get('token') ?? '');
 			return result(lang, t('Baja procesada.', 'Unsubscribe processed.'));
 		}
 		/* ---- session-scoped manage ---- */
-		if (url.pathname === '/alerts') {
+		if (path === '/alerts') {
 			if (request.method !== 'GET') return result(lang, t('Método no permitido.', 'Method not allowed.'), 405);
 			const session = await sessionFromCookie(env, cookieValue(request, ALERTS_COOKIE));
 			if (!session) return signinPage(env, lang);
 			const watchers = await listWatchers(env, session.account_id);
 			return managePage(session.email, lang, session.csrf, watchers);
 		}
-		if (url.pathname === '/alerts/signin' && request.method === 'GET') return redirect(`/alerts?lang=${lang}`);
-		if (['/alerts/watcher', '/alerts/pauseall', '/alerts/unsubscribeall'].includes(url.pathname) && request.method === 'POST') {
+		if (path === '/alerts/signin' && request.method === 'GET') return redirect(localUrl('/alerts', lang));
+		if (['/alerts/watcher', '/alerts/pauseall', '/alerts/unsubscribeall'].includes(path) && request.method === 'POST') {
 			const origin = sameOriginGate(request);
 			if (!origin.allow) { console.error('alerts_gate same-origin manage ' + origin.why); return result(lang, t('Solicitud no válida.', 'Invalid request.'), 403); }
 			const session = await sessionFromCookie(env, cookieValue(request, ALERTS_COOKIE));
@@ -310,20 +311,20 @@ export async function alertsRoute(request: Request, env: AlertEnv): Promise<Resp
 			const form = await readForm(request);
 			if (!form || !timedEqual(form.csrf ?? '', session.csrf)) return result(lang, t('Solicitud no válida.', 'Invalid request.'), 403);
 			const now = Date.now();
-			if (url.pathname === '/alerts/unsubscribeall') {
+			if (path === '/alerts/unsubscribeall') {
 				await closeAccount(env, session.account_id);
-				return redirect(`/alerts?lang=${lang}`, dropCookie(request));
+				return redirect(localUrl('/alerts', lang), dropCookie(request));
 			}
-			if (url.pathname === '/alerts/pauseall') {
+			if (path === '/alerts/pauseall') {
 				await manageWatcher(env, session.account_id, 'pauseall', '', '');
-				return redirect(`/alerts?lang=${lang}`);
+				return redirect(localUrl('/alerts', lang));
 			}
 			const action = (form.action ?? '') as 'add' | 'edit' | 'pause' | 'resume' | 'delete';
 			const outcome = ['add', 'edit', 'pause', 'resume', 'delete', 'pauseall'].includes(action)
 				? await manageWatcher(env, session.account_id, action, (form.id ?? '').slice(0, 64), form.phrase ?? '', now, lang)
 				: 'invalid';
-			if (outcome === 'invalid') return redirect(`/alerts?lang=${lang}&error=1`);
-			return redirect(`/alerts?lang=${lang}`);
+			if (outcome === 'invalid') return redirect(localUrl('/alerts?error=1', lang));
+			return redirect(localUrl('/alerts', lang));
 		}
 		return result(lang, t('Página no encontrada.', 'Page not found.'), 404);
 	} catch {

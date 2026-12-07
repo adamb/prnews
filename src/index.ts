@@ -26,7 +26,8 @@ import { serveArchiveImage, archiveImages } from './archive';
 import { discovery } from './discovery';
 import { refresh, type Env, type FeedState } from './ingest';
 import type { Item } from './parse';
-import { needsTranslation, type Translation } from './i18n';
+import { needsTranslation, parseLocalePath, storyIdFromPath, type Translation } from './i18n';
+import { canonicalRedirect } from './seo';
 /** Serves a Cache-API stored page without the platform's browser-TTL stamp: the dev.pr zone applies
  * browser_cache_ttl=14400 to stored-hit headers (observed live: hits served `max-age=14400` while
  * origin says 60), and one such response lets a visitor's browser hold a stale render for hours.
@@ -60,16 +61,10 @@ export default {
  async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
   try {
   const invitationEvent=await invitationEventRoute(request,env);if(invitationEvent)return invitationEvent;
-  const alerts=env.DB?await alertsRoute(request,env as unknown as AlertEnv):undefined;
-  if(alerts)return alerts;
   // Boolean-only alert-account status for the reading-page invitation: no-store, never cached,
   // and the only account-derived byte it can answer is {active:true|false}.
   const alertsActive=env.DB?await alertsActiveRoute(request,env as unknown as AlertEnv):undefined;
   if(alertsActive)return alertsActive;
-  // Bilingual /sugerir + /suggest routes for news-site and influencer suggestions: the same
-  // no-store, no-index, no-referrer headers as the alerts pages; undefined for non-suggestions paths.
-  const suggestions=env.DB?await suggestionsRoute(request,env as unknown as SuggestionEnv):undefined;
-  if(suggestions)return suggestions;
   // Owner-only /admin dashboard for those suggestions: unlisted from every public page,
   // session-gated, no-store, no-index; undefined for every other path.
   const admin=env.DB?await adminSuggestionsRoute(request,env as unknown as SuggestionEnv):undefined;
@@ -84,35 +79,25 @@ export default {
   const metadata = discovery(request);
   if(metadata) return metadata;
   const url=new URL(request.url);
-  // Legacy language control retired: the old "English only" checkbox (?english=1) was the only
-  // other way to shape a page besides ?lang=en, and when it survived an edition switch it left a
-  // Spanish UI filtered to English-readable stories — the confusing mix visitors reported.
-  // Canonicalize page URLs instead of honoring it: english=1 means the visitor wanted English-
-  // readable stories, so 301 to ?lang=en (preserving q, source, page and any other params); any
-  // other stray english flag is simply dropped (302). The header Español/English toggle is now
-  // the single language control. Non-page routes (/click, /api/live, alerts, digest, ...) never
-  // read this param and are left untouched.
-  const pagePath=['/','/search','/story','/archive','/hall','/stats','/comparar','/fuentes','/about','/signup'].includes(url.pathname)||url.pathname.startsWith('/s/');
-  if(pagePath&&(request.method==='GET'||request.method==='HEAD')&&url.searchParams.has('english')) {
-   const one=url.searchParams.get('english')==='1';
-   const target=new URL(url);
-   target.searchParams.delete('english');
-   if(one){
-    // Deterministic canonical form: language leads the query for stable redirect targets.
-    const rest=new URLSearchParams(target.search);
-    rest.delete('lang');
-    const encoded=rest.toString();
-    target.search=encoded?`lang=en&${encoded}`:'lang=en';
-   }
-   return new Response(null,{status:one?301:302,headers:{Location:target.pathname+target.search}});
-  }
+  // Canonical URLs: one edition per path (/en/... for English), no trailing slash, /story/<id>.
+  // Legacy ?lang=, ?english= and /story?id= links 301 (or 302 for stray english flags) here.
+  // Technical, private and token routes are exempt inside canonicalRedirect().
+  const redir=canonicalRedirect(request);
+  if(redir)return new Response(null,{status:redir.status,headers:{Location:redir.location}});
+  // Keyword alerts and source suggestions (including /en/ variants) run after the canonical redirect.
+  const alerts=env.DB?await alertsRoute(request,env as unknown as AlertEnv):undefined;
+  if(alerts)return alerts;
+  // Bilingual /sugerir + /suggest routes for news-site and influencer suggestions: the same
+  // no-store, no-index, no-referrer headers as the alerts pages; undefined for non-suggestions paths.
+  const suggestions=env.DB?await suggestionsRoute(request,env as unknown as SuggestionEnv):undefined;
+  if(suggestions)return suggestions;
+  const {lang,path}=parseLocalePath(url.pathname);
   // Freshness payload for the in-page live refresh: browsers are allowed to cache rendered HTML
   // briefly, so the visible banner/queue numbers are re-fetched with cache:'reload' on every view.
   // Counts use the same unified needsTranslation definition and the same 14-day window as /stats.
   if(url.pathname==='/api/live') {
    if(!env.DB||(request.method!=='GET'&&request.method!=='HEAD'))return new Response('Not found',{status:404});
    try {
-    const lang=url.searchParams.get('lang')==='en'?'en':'es';
     const rows=await env.DB.prepare('SELECT payload,translation FROM articles WHERE published_at>=? ORDER BY published_at DESC LIMIT 10000').bind(Date.now()-14*86400000).all<{payload:string;translation:string|null}>();
     const feeds=(await env.DB.prepare('SELECT last_ok FROM feed_state').all<{last_ok:number|null}>()).results;
     const translations:Record<string,Translation>={};
@@ -151,20 +136,20 @@ export default {
   if(feedback)return feedback;
   const click=await clickRoute(request,env);
   if(click)return click;
-  if(url.pathname==='/search') {
-   const result=await searchArticles(env,{range:url.searchParams.get('range')==='recent'?'recent':'all',q:url.searchParams.get('q')??'',source:url.searchParams.get('source')??'',english:url.searchParams.get('lang')==='en',page:Number(url.searchParams.get('page')??1)});
+  if(path==='/search') {
+   const result=await searchArticles(env,{range:url.searchParams.get('range')==='recent'?'recent':'all',q:url.searchParams.get('q')??'',source:url.searchParams.get('source')??'',english:lang==='en',page:Number(url.searchParams.get('page')??1)});
    return renderer.fetch(request,{alerts:alertsData,items:result.items,translations:result.translations,feeds:[],search:result,contactEmail:env.CONTACT_EMAIL},digestConfigured(env));
   }
-  if(url.pathname==='/story') {
-   const raw=url.searchParams.get('id')??'';
-   const story=await storyLookup(env,raw);
+  if(path==='/story'||path.startsWith('/story/')) {
+   const storyId=storyIdFromPath(path);
+   const story=storyId?await storyLookup(env,storyId):null;
    // Saved satire state for this one story only. readForItems() swallows a missing cache.
    const lighter=story?await readForItems(env,[story.item]):{};
    const storyIds:Record<string,number>={};
-   if(story&&/^[1-9]\d{0,8}$/.test(raw))storyIds[story.item.url]=Number(raw);
+   if(story&&storyId)storyIds[story.item.url]=Number(storyId);
    return renderer.fetch(request,{alerts:alertsData,items:story?[story.item]:[],translations:story?.translation?{[story.item.url]:story.translation}:{},feeds:[],story:true,lighter,storyIds,contactEmail:env.CONTACT_EMAIL},digestConfigured(env));
   }
-  if(url.pathname==='/archive') {
+  if(path==='/archive') {
    const date=url.searchParams.get('date')??'';
    const before=Number(url.searchParams.get('before')??Number.MAX_SAFE_INTEGER);
    if((date && (!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))))||!Number.isSafeInteger(before)||before<1)return new Response('Invalid archive filter',{status:400});
@@ -185,7 +170,7 @@ export default {
    return renderer.fetch(request,{alerts:alertsData,items,translations,feeds:[],contactEmail:env.CONTACT_EMAIL,archive:{rows,next:result.results.length>30?rows[rows.length-1].id:null,date}},digestConfigured(env));
   }
   // Hall of fame: archived (>14 days old) articles ranked by lifetime recorded clicks.
-  if(url.pathname==='/hall'&&env.DB) {
+  if(path==='/hall'&&env.DB) {
    try {
     const entries=await hallOfFame(env).catch(()=>[]);
     const historyTotals=await totalClicks(env).catch(()=>({clicks:0,startedAt:0}));
@@ -211,14 +196,15 @@ export default {
   // were still indexable. v34 dropped v33 pages whose source names are not links
   // and that have no active-source chip. Compact imageless-lead rules and lighter-2
   // stay. 60s TTL still applies. This does not purge R2 or D1.
+  // v52 drops v51 pages whose URLs, canonicals and hreflang alternates used ?lang=en and /story?id= instead of path-based locales (/en/...).
   // v51 drops v50 pages that showed satire buttons on fall-from-height or child-harm stories now withheld by sensitive().
   // v50 updates /fuentes and /comparar for Tu Noticia PR's HTML homepage adapter and Jay Fonseca's written-news RSS adapter on top of v49.
   // v49 drops v48 pages whose masthead and mobile nav sheet lack the /sugerir link.
   // v48 drops v47 pages whose footer and /fuentes page lack the bilingual /sugerir
   // source-suggestion link. v47 restores Vision links after operator-authorized re-enablement.
-  const cache = typeof caches !== 'undefined' && request.method === 'GET' ? await caches.open('prnews-html-v51') : undefined;
+  const cache = typeof caches !== 'undefined' && request.method === 'GET' ? await caches.open('prnews-html-v52') : undefined;
   const cacheUrl = new URL(url.pathname, url.origin);
-  cacheUrl.searchParams.set('lang', url.searchParams.get('lang') === 'en' ? 'en' : 'es');
+  cacheUrl.searchParams.set('lang', lang);
   for(const key of ['source','q'])if(url.searchParams.has(key))cacheUrl.searchParams.set(key,url.searchParams.get(key)!);
   cacheUrl.searchParams.set('page', url.searchParams.get('page') ?? '1');
   const cacheKey = new Request(cacheUrl);
@@ -236,24 +222,24 @@ export default {
     if(Number.isSafeInteger(id)&&id>0)storyIds[item.url]=id;
     return item;
    });
-   const trending=url.pathname==='/'?await topClicked(env).catch(()=>[]):[];
-   const history=url.pathname==='/stats'?await queueHistory(env).catch(()=>undefined):undefined;
+   const trending=path==='/'?await topClicked(env).catch(()=>[]):[];
+   const history=path==='/stats'?await queueHistory(env).catch(()=>undefined):undefined;
    // Lifetime click ledger + cached Web Analytics snapshot: D1-only reads, never API calls per view.
-   const totals=url.pathname==='/stats'?await totalClicks(env).catch(()=>undefined):undefined;
-   const popular=url.pathname==='/stats'?await cumulativeTop(env).catch(()=>[]):[];
-   const analytics=url.pathname==='/stats'?await webAnalyticsSnapshot(env).catch(()=>undefined):undefined;
-   const invitationStats=url.pathname==='/stats'?await invitationCounts(env):undefined;
-   const alertAccounts=url.pathname==='/stats'?await confirmedAlertAccountCounts(env):undefined;
-   const sourceClicks=url.pathname==='/comparar'?await clicksBySource(env):undefined;
+   const totals=path==='/stats'?await totalClicks(env).catch(()=>undefined):undefined;
+   const popular=path==='/stats'?await cumulativeTop(env).catch(()=>[]):[];
+   const analytics=path==='/stats'?await webAnalyticsSnapshot(env).catch(()=>undefined):undefined;
+   const invitationStats=path==='/stats'?await invitationCounts(env):undefined;
+   const alertAccounts=path==='/stats'?await confirmedAlertAccountCounts(env):undefined;
+   const sourceClicks=path==='/comparar'?await clicksBySource(env):undefined;
    const pageNow=Date.now();
    let recurringThemes:ThemeReport|undefined;
-   if(url.pathname==='/comparar'){
+   if(path==='/comparar'){
     recurringThemes=buildRecurringThemes(items,pageNow);
     await attachThemeStoryIds(env,recurringThemes);
    }
-   const lighter=url.pathname==='/'||url.pathname.startsWith('/s/')?await readLighter(env):{};
+   const lighter=path==='/'||path.startsWith('/s/')?await readLighter(env):{};
    let lighterView:LighterView|undefined;
-   if(url.pathname==='/stats'){
+   if(path==='/stats'){
     const cacheReadable=await lighterCacheReadable(env);
     const statsLighter=cacheReadable?await readForItems(env,items):{};
     const ready=readySnapshot(items,statsLighter,cacheReadable,false);

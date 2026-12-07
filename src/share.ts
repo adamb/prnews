@@ -1,4 +1,4 @@
-/** Share button. The satire line never goes in the URL — only id, satire=1, and lang. */
+/** Share button. The satire line never goes in the URL — only the /story/<id> (or /en/story/<id>) path and satire=1. */
 
 /** Preview prefix. The on-card label stays the shorter line the button already paints. */
 export const SATIRE_PREVIEW_PREFIX = {
@@ -21,9 +21,8 @@ export type SharePayload = { title: string; url: string; text?: string };
  */
 export const shareFnsSource = `
 function sharePath(base, satireOpen) {
-  if (!/^\\/story\\?id=[1-9]\\d{0,8}(?:&lang=en)?$/.test(base)) return '';
-  if (!satireOpen) return base;
-  return base.replace(/(&lang=en)?$/, function (tail) { return '&satire=1' + tail; });
+  if (!/^(?:\\/en)?\\/story\\/[1-9]\\d{0,8}$/.test(base)) return '';
+  return satireOpen ? base + '?satire=1' : base;
 }
 function sharePayload(title, url, lang, line) {
   var payload = {title: title, url: url};
