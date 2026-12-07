@@ -90,7 +90,7 @@ export function storyIdFromPath(path: string): string | null {
 export function localUrl(raw: string, lang: Language): string {
   const url = new URL(raw, 'https://local.invalid');
   url.searchParams.delete('lang');
-  let basePath = parseLocalePath(url.pathname).path;
+  let basePath = parseLocalePath(url.pathname).path.replace(/^\/+/, '/');
   if (basePath.length > 1) basePath = basePath.replace(/\/+$/, '') || '/';
   const pathname = lang === 'en' ? (basePath === '/' ? '/en' : '/en' + basePath) : basePath;
   const search = url.searchParams.toString();

@@ -10,7 +10,7 @@ import { key as lighterKey, valid as validLighter } from '../src/lighter';
 import { sitemapRoute, SITEMAP_LIMIT, storyPermalink, type SyndicationEnv } from '../src/syndication';
 import type { Env } from '../src/ingest';
 import type { Item } from '../src/parse';
-import type { Translation } from '../src/i18n';
+import { localUrl, type Translation } from '../src/i18n';
 
 const headOf = (html: string) => html.slice(html.indexOf('<head>'), html.indexOf('</head>'));
 const html = async (path: string, extra: Record<string, unknown> = {}, origin = 'https://news.dev.pr') =>
@@ -276,6 +276,24 @@ describe('routing, internal links, and zero ?lang= across all public pages', () 
       expect(enNav, enPath).toContain(`href="${esPath}" lang="es" hreflang="es" aria-current="false"`);
       expect(enNav, enPath).toContain(`href="${enPath}" lang="en" hreflang="en" aria-current="true"`);
     }
+
+    // Collapses leading slashes after /en so language switcher never emits protocol-relative hrefs.
+    expect(localUrl('/en//evil.com', 'es')).toBe('/evil.com');
+    const slash404 = await worker.fetch(new Request(`${ORIGIN}/en//evil.com`), env);
+    expect(slash404.status).toBe(404);
+    const slashNav = (await slash404.text()).match(/<nav class="languages"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    expect(slashNav).not.toContain('href="//');
+    expect(slashNav).toContain('href="/evil.com"');
+
+    // Unkeyed tracking parameters do not leak into the language switcher (or cached HTML), while
+    // meaningful page params (source, page) are preserved across editions.
+    const trackedHtml = await (await worker.fetch(new Request(`${ORIGIN}/?fbclid=abc`), env)).text();
+    const trackedNav = trackedHtml.match(/<nav class="languages"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    expect(trackedNav).not.toContain('fbclid');
+    expect(trackedNav).toContain('href="/en"');
+    const filteredHtml = await (await worker.fetch(new Request(`${ORIGIN}/s/politica?source=noticel&page=2`), env)).text();
+    const filteredNav = filteredHtml.match(/<nav class="languages"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    expect(filteredNav).toContain('href="/en/s/politica?source=noticel&amp;page=2"');
   });
 });
 

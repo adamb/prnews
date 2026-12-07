@@ -213,7 +213,13 @@ export default {
   return canonical + alternateLinks(pair.es, pair.en, escape, 'html');
  }
  function page(title: string, body: string, active = '', status = 200, headExtra = '') {
-  const switchPath = url.pathname + url.search;
+  const switchParams = new URLSearchParams();
+  for (const key of ['source', 'q', 'page', 'range', 'date', 'before', 'satire']) {
+   const value = url.searchParams.get(key);
+   if (value !== null) switchParams.set(key, value);
+  }
+  const switchQuery = switchParams.toString();
+  const switchPath = url.pathname + (switchQuery ? '?' + switchQuery : '');
   // Keyword-alert invitation: reading routes only, never on error or non-reading pages.
   // The markup ships hidden in the shared cached HTML; the client script decides privately.
   const inviteOn = status === 200 && inviteEligible(path);
