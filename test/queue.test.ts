@@ -31,8 +31,8 @@ const copiedEntry=(item:Item):Translation=>({originalTitle:item.title,originalSu
 it('counts invalid cached translations, so /api/live and the stats queue agree (reproduces 31 vs 0)',async()=>{
  const valid=spanish('Titular traducido'),copied=spanish('Titular copiado sin traducir'),missing=spanish('Titular sin traducción'),english={...spanish('Original in English'),originalLanguage:'en' as const};
  const live={items:[valid,copied,missing,english],translations:{[valid.url]:validEntry(valid),[copied.url]:copiedEntry(copied)},feeds:[]};
- const home=await renderer.fetch(new Request('https://example.com/?lang=en'),live).text();
- const stats=await renderer.fetch(new Request('https://example.com/stats?lang=en'),live).text();
+ const home=await renderer.fetch(new Request('https://example.com/en'),live).text();
+ const stats=await renderer.fetch(new Request('https://example.com/en/stats'),live).text();
  expect(home).not.toContain('posts are awaiting English translation'); // counts live in /api/live and /stats, not on public pages
  expect(home).not.toContain('class="notice"');
  expect(stats).toContain('Translation queue: 2');
@@ -79,11 +79,11 @@ it('sampleQueue records the shared definition alongside the scheduler, without t
  expect(history.map(h=>h.pending)).toEqual([7,2]); // old NULL-only sample kept as recorded, new sample uses the shared definition
  const last=await DB.prepare('SELECT pending FROM translation_queue_history ORDER BY sampled_at DESC LIMIT 1').first<any>();
  expect(last.pending).toBe(2);
- const stats=await worker.fetch(new Request('https://example.com/stats?lang=en'),env);
+ const stats=await worker.fetch(new Request('https://example.com/en/stats'),env);
  expect(await stats.text()).toContain('Translation queue: 2');
- const payload:any=await (await worker.fetch(new Request('https://example.com/api/live?lang=en'),env)).json();
+ const payload:any=await (await worker.fetch(new Request('https://example.com/api/live'),env)).json();
  expect(payload.pending).toBe(2); // the count lives in the live payload and /stats, not on public pages
- const home=await worker.fetch(new Request('https://example.com/?lang=en'),env);
+ const home=await worker.fetch(new Request('https://example.com/en'),env);
  expect(await home.text()).not.toContain('posts are awaiting English translation');
 });
 

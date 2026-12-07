@@ -177,7 +177,7 @@ describe('comparison page', () => {
 
   it('renders a bilingual report with one chart per outlet, a topic table, and no feed errors', async () => {
     const es = await renderer.fetch(new Request('https://news.dev.pr/comparar'), live).text();
-    const en = await renderer.fetch(new Request('https://news.dev.pr/comparar?lang=en'), live).text();
+    const en = await renderer.fetch(new Request('https://news.dev.pr/en/comparar'), live).text();
     for (const html of [es, en]) {
       expect(html).toContain('class="compare"');
       expect(html).toContain('class="compare-heat"');
@@ -207,7 +207,7 @@ describe('comparison page', () => {
     expect(es).toContain('ni tasa de clics');
     expect(es).toContain('día parcial');
     expect(en).toContain('partial day');
-    const bare = await renderer.fetch(new Request('https://news.dev.pr/comparar?lang=en'), { items: [], translations: {}, feeds: [endiOk] as never, sourceClicks: null }).text();
+    const bare = await renderer.fetch(new Request('https://news.dev.pr/en/comparar'), { items: [], translations: {}, feeds: [endiOk] as never, sourceClicks: null }).text();
     expect(bare).toContain('unavailable');
     expect(bare).toContain('>0<');
     expect(bare).toContain('El Nuevo Día');
@@ -215,9 +215,9 @@ describe('comparison page', () => {
   });
 
   it('links the report from Stats and keeps the imageless-lead rules', async () => {
-    const stats = await renderer.fetch(new Request('https://news.dev.pr/stats?lang=en'), { items: [], translations: {}, feeds: [] }).text();
+    const stats = await renderer.fetch(new Request('https://news.dev.pr/en/stats'), { items: [], translations: {}, feeds: [] }).text();
     expect(stats).toContain('class="compare-invite"');
-    expect(stats).toContain('href="/comparar?lang=en"');
+    expect(stats).toContain('href="/en/comparar"');
     expect(stats).toContain('Open the report');
     expect(css).toContain('.card.lead.noimg,.card.hero.noimg{display:grid');
     expect(css).toContain('.tiles>.card.lead:not(.noimg) .picture{aspect-ratio:16/9}');
@@ -227,7 +227,7 @@ describe('comparison page', () => {
     expect(css).toContain('.compare-heat');
     const xml = await discovery(new Request('https://news.dev.pr/sitemap.xml'))!.text();
     expect(xml).toContain('https://news.dev.pr/comparar');
-    expect(xml).toContain('https://news.dev.pr/comparar?lang=en');
+    expect(xml).toContain('https://news.dev.pr/en/comparar');
     expect(feeds.nimb).toEqual([]);
     expect(feeds.endi[0]).toContain('size=100');
   });

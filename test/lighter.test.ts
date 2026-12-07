@@ -108,7 +108,8 @@ it('renders optional escaped edition-specific disclosure with originals and mobi
  for(const lang of ['es','en']){
   const text=lang==='es'?'La agencia informa demoras & más trámites.':'The agency reports delays & more paperwork.';
   const data={items:[story],translations:{},feeds:[],lighter:{[key(story,lang)]:text}};
-  const html=await renderer.fetch(new Request('https://news.dev.pr/?lang='+lang),data).text();
+  const url=lang==='en'?'https://news.dev.pr/en':'https://news.dev.pr/';
+  const html=await renderer.fetch(new Request(url),data).text();
   expect(html).toContain('class="lighter-ask"');
   expect(html).toContain('data-cached="1"');
   expect(html).toContain(lang==='es'?'Mostrar sátira':'Show satire');
@@ -120,7 +121,7 @@ it('renders optional escaped edition-specific disclosure with originals and mobi
   expect(html).toContain(story.title);expect(html).toContain(encodeURIComponent(story.url));expect(html).toContain('min-height:44px');
   expect(html).toContain('max-width:390px');expect(html).toContain('--bg:#0e1311');
   expect(html).toContain('textContent');expect(html).not.toContain('innerHTML');
-  const fallback=await renderer.fetch(new Request('https://news.dev.pr/?lang='+lang),{...data,lighter:{}}).text();
+  const fallback=await renderer.fetch(new Request(url),{...data,lighter:{}}).text();
   expect(fallback).toContain('data-cached="0"');
   expect(fallback).toContain(lang==='es'?'Mostrar sátira':'Show satire');
   expect(fallback).not.toContain('<details class="lighter">');
@@ -183,7 +184,7 @@ it('withholds satire on fall-from-height and child-harm stories while allowing n
   [fallStory.url]:{originalTitle:fallStory.title,originalSummary:fallStory.summary,title:'3-year-old girl falls from balcony',summary:'A 3-year-old girl fell from a second-floor apartment balcony'},
   [suitStory.url]:{originalTitle:suitStory.title,originalSummary:suitStory.summary,title:'Burlington Sues Mayagüez Mall',summary:'Burlington sues Mayagüez Mall owners'},
  };
- for(const path of ['https://news.dev.pr/?source=jayfonseca','https://news.dev.pr/?source=jayfonseca&lang=en']) {
+ for(const path of ['https://news.dev.pr/?source=jayfonseca','https://news.dev.pr/en?source=jayfonseca']) {
   const html=await renderer.fetch(new Request(path),{items:[fallStory,suitStory],translations,feeds:[]}).text();
   expect(html).toContain('nina-de-3-anos-cae-de-balcon');
   expect(html).not.toContain(`data-lighter-url="${fallStory.url}"`);

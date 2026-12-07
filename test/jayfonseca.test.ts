@@ -306,18 +306,18 @@ describe('Jay Fonseca public pages', () => {
  const rows = parseJayFonsecaFeed(writtenXml, source, seen).items;
  it('labels the source on /fuentes in both languages', async () => {
   const es = await renderer.fetch(new Request('https://news.dev.pr/fuentes'), { items: rows, translations: {}, feeds: [state] }).text();
-  const en = await renderer.fetch(new Request('https://news.dev.pr/fuentes?lang=en'), { items: rows, translations: {}, feeds: [state] }).text();
+  const en = await renderer.fetch(new Request('https://news.dev.pr/en/fuentes'), { items: rows, translations: {}, feeds: [state] }).text();
   expect(es).toContain('Jay Fonseca');
   expect(es).toContain('Español · RSS · solo noticias escritas');
   expect(en).toContain('Spanish · RSS · written news only');
-  expect(es).toContain('href="/?source=jayfonseca&amp;lang=es"');
+  expect(es).toContain('href="/?source=jayfonseca"');
   expect(es).toContain('Disponible'); // a zero-item healthy scan is available, not an outage
  });
  it('explains the written-news-only coverage on /comparar and dates the registration', async () => {
   expect(subscribedOn.jayfonseca).toBe('2026-11-29');
   const live = { items: rows, translations: {}, feeds: [state], sourceClicks: null } as never;
   const es = await renderer.fetch(new Request('https://news.dev.pr/comparar'), live).text();
-  const en = await renderer.fetch(new Request('https://news.dev.pr/comparar?lang=en'), live).text();
+  const en = await renderer.fetch(new Request('https://news.dev.pr/en/comparar'), live).text();
   expect(es).toContain('registrado el 29 de noviembre de 2026');
   expect(es).toContain('excluye pódcasts y promociones o videos de YouTube');
   expect(en).toContain('registered on November 29, 2026');

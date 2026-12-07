@@ -46,14 +46,14 @@ it('shows Real Estate in the More menu and on its own Spanish and English pages'
  const spanish = await renderer.fetch(new Request('https://news.dev.pr/s/bienes-raices'), data).text();
  const menuAt = spanish.indexOf('<details class="more-nav">');
  const tabs = spanish.slice(spanish.indexOf('<nav class="nav"'), menuAt);
- expect(tabs).toContain('/s/politica?lang=es');
- expect(tabs).toContain('/s/negocios?lang=es');
- expect(tabs).toContain('/s/policiales?lang=es');
+ expect(tabs).toContain('href="/s/politica"');
+ expect(tabs).toContain('href="/s/negocios"');
+ expect(tabs).toContain('href="/s/policiales"');
  expect(tabs).not.toContain('/s/bienes-raices');
  const menu = spanish.slice(menuAt, spanish.indexOf('</details>', menuAt));
  expect(menu).toContain('Más secciones');
  expect(menu).toContain('Bienes raíces');
- expect(menu).toContain('/s/bienes-raices?lang=es');
+ expect(menu).toContain('href="/s/bienes-raices"');
  expect(spanish).toContain('<h1>Bienes raíces</h1>');
  expect(spanish).toContain('aria-current="page"');
  expect(spanish).toContain('Mansión costera en Río Grande se vende por $27 millones');
@@ -71,7 +71,7 @@ it('shows Real Estate in the More menu and on its own Spanish and English pages'
  expect(spanish).not.toContain('>En venta</a>');
  expect(spanish).not.toContain('>En alquiler</a>');
  expect(spanish).toContain('.tabs{display:flex;flex-wrap:wrap');
- const english = await renderer.fetch(new Request('https://news.dev.pr/s/bienes-raices?lang=en'), data).text();
+ const english = await renderer.fetch(new Request('https://news.dev.pr/en/s/bienes-raices'), data).text();
  expect(english).toContain('<html lang="en">');
  expect(english).toContain('<h1>Real Estate</h1>');
  expect(english).toContain('More sections');
@@ -83,10 +83,10 @@ it('shows Real Estate in the More menu and on its own Spanish and English pages'
  expect(english).not.toContain('Property listings');
  expect(english).not.toContain('>For sale</a>');
  expect(english).not.toContain('>For rent</a>');
- const unread = await renderer.fetch(new Request('https://news.dev.pr/s/bienes-raices?lang=en'), { ...data, translations: {} }).text();
+ const unread = await renderer.fetch(new Request('https://news.dev.pr/en/s/bienes-raices'), { ...data, translations: {} }).text();
  expect(unread).not.toContain('Mansión costera');
  expect(unread).toContain(bahiaTitle);
- const filtered = await renderer.fetch(new Request('https://news.dev.pr/s/bienes-raices?source=sjds&lang=en'), data).text();
+ const filtered = await renderer.fetch(new Request('https://news.dev.pr/en/s/bienes-raices?source=sjds'), data).text();
  expect(filtered).toContain(bahiaTitle);
  expect(filtered).not.toContain('Coastal mansion');
  expect(filtered).toContain('source=sjds');
@@ -106,10 +106,11 @@ it('paginates the section without an external property catalog', async () => {
  const items = Array.from({ length: 31 }, (_, n) => story({
   url: `https://example.com/propiedad-${n}/`, source: n % 2 ? 'endi' : 'metro', title: `Casa en venta número ${n}`, time: seen - n * 1000, originalLanguage: 'en',
  }));
- const page = await renderer.fetch(new Request('https://news.dev.pr/s/bienes-raices?page=2&lang=en'), { items, translations: {}, feeds: [] }).text();
+ const page = await renderer.fetch(new Request('https://news.dev.pr/en/s/bienes-raices?page=2'), { items, translations: {}, feeds: [] }).text();
  expect(page).toContain('Casa en venta número 30');
  expect(page).not.toContain('Casa en venta número 0');
- expect(page).toContain('/s/bienes-raices?page=1&amp;lang=en');
+ expect(page).toContain('href="/en/s/bienes-raices"');
+ expect(page).not.toContain('page=1');
  expect(page).not.toContain('Property listings');
  expect(page).not.toContain('Browse listings on ClasificadosOnline');
  expect(page).not.toContain('clasificadosonline.com');
@@ -133,14 +134,14 @@ it('paginates the section without an external property catalog', async () => {
 it('lists the section in both sitemaps and does not count ClasificadosOnline as an article', async () => {
  const fallback = await discovery(new Request('https://news.dev.pr/sitemap.xml'))!.text();
  expect(fallback).toContain('https://news.dev.pr/s/bienes-raices');
- expect(fallback).toContain('https://news.dev.pr/s/bienes-raices?lang=en');
+ expect(fallback).toContain('https://news.dev.pr/en/s/bienes-raices');
  expect(fallback).not.toContain('clasificadosonline.com');
  const sql = new DatabaseSync(':memory:');
  for (const migration of ['0001_live.sql', '0002_archive.sql', '0003_search_clicks.sql', '0008_click_totals.sql']) sql.exec(readFileSync(`migrations/${migration}`, 'utf8'));
  const DB = { prepare(text: string) { let args: any[] = []; return { bind(...v: any[]) { args = v; return this; }, async first() { return sql.prepare(text).get(...args) ?? null; }, async all() { return { results: sql.prepare(text).all(...args) }; }, async run() { return { meta: { changes: Number(sql.prepare(text).run(...args).changes) } }; } }; }, async batch(statements: { run: () => Promise<unknown> }[]) { for (const statement of statements) await statement.run(); } } as unknown as D1Database;
  const xml = await (await sitemapRoute(new Request('https://news.dev.pr/sitemap.xml'), { DB } as SyndicationEnv))!.text();
  expect(xml).toContain('https://news.dev.pr/s/bienes-raices</loc>');
- expect(xml).toContain('https://news.dev.pr/s/bienes-raices?lang=en</loc>');
+ expect(xml).toContain('https://news.dev.pr/en/s/bienes-raices</loc>');
  expect(xml).not.toContain('clasificadosonline.com');
  const env = { DB } as ClickEnv;
  const article = 'https://example.com/propiedad-conocida/';

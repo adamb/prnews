@@ -236,7 +236,7 @@ it('renders a closed bilingual disclosure without calling AI or rewriting the he
     },
   };
   for (const lang of ['es', 'en'] as const) {
-    const html = await renderer.fetch(new Request('https://news.dev.pr/search?lang=' + lang), {
+    const html = await renderer.fetch(new Request(lang === 'en' ? 'https://news.dev.pr/en/search' : 'https://news.dev.pr/search'), {
       items: [story],
       translations,
       feeds: [],

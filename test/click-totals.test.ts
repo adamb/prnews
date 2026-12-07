@@ -184,7 +184,7 @@ it('hall of fame is capped and ordered, and its page renders title, source, summ
   expect(html).toContain('NotiCel');
   expect(html).toContain('clics · publicado hace más de 14 días'); // the metric is explicit
   expect(html).toContain('Métrica: clics acumulados desde'); // honest window on the metric
-  const en = await renderer.fetch(new Request('https://news.dev.pr/hall?lang=en'), { items: [], translations: {}, feeds: [], hall: entries, totals: { clicks: 55, startedAt: NOW - 5 * HOUR } }).text();
+  const en = await renderer.fetch(new Request('https://news.dev.pr/en/hall'), { items: [], translations: {}, feeds: [], hall: entries, totals: { clicks: 55, startedAt: NOW - 5 * HOUR } }).text();
   expect(en).toContain('Hall of fame');
   expect(en).toContain('clicks · published more than 14 days ago');
 });

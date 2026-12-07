@@ -274,7 +274,7 @@ it('renders the aggregate on /stats separately from generation counts and clicks
  const shown=await takeHashOf(takeEn);
  for (let n=1;n<=3;n++) expect((await workerPost(env,{url:a.url,lang:'en',vote:'up',token:token(n),take:shown})).status).toBe(200);
  for (let n=11;n<=13;n++) expect((await workerPost(env,{url:b.url,lang:'en',vote:'down',token:token(n),take:shown})).status).toBe(200);
- const html=await (await worker.fetch(new Request('https://news.dev.pr/stats?lang=en'),env)).text();
+ const html=await (await worker.fetch(new Request('https://news.dev.pr/en/stats'),env)).text();
  expect(html.indexOf('id="lighter-stats"')).toBeGreaterThan(-1);
  expect(html.indexOf('id="lighter-feedback"')).toBeGreaterThan(html.indexOf('id="lighter-stats"'));
  expect(html.indexOf('id="clics"')).toBeGreaterThan(html.indexOf('id="lighter-feedback"'));
@@ -294,7 +294,7 @@ it('renders the aggregate on /stats separately from generation counts and clicks
  expect(section).not.toMatch(/[0-9a-f]{64}/);
  // An unavailable read stays honest instead of showing zeros.
  const missing=database(['migrations/0001_live.sql','migrations/0011_lighter.sql']);
- const failed=await (await worker.fetch(new Request('https://news.dev.pr/stats?lang=en'),{DB:missing} as unknown as Env)).text();
+ const failed=await (await worker.fetch(new Request('https://news.dev.pr/en/stats'),{DB:missing} as unknown as Env)).text();
  expect(failed).toContain('The vote read is unavailable.');
  expect(failed).not.toContain('Up votes:');
 });
@@ -306,7 +306,7 @@ it('ships vote controls for a shared satire=1 story and hides them from the serv
  await DB.prepare('INSERT INTO story_ids(id,url) VALUES(?,?)').bind(7,item.url).run();
  const env={DB} as unknown as Env;
  // The Spanish edition: the untranslated Spanish-source story is readable there.
- const page=await (await worker.fetch(new Request('https://news.dev.pr/story?id=7&satire=1'),env)).text();
+ const page=await (await worker.fetch(new Request('https://news.dev.pr/story/7?satire=1'),env)).text();
  expect(page).toContain(takeEs);
  expect(page).toContain('data-mode="open"');
  expect(page).toContain('AI Satire');
@@ -314,7 +314,7 @@ it('ships vote controls for a shared satire=1 story and hides them from the serv
  // the script text ships, but no vote-control markup does.
  expect(page).not.toContain('class="lighter-vote');
  expect(page).toContain('prnews-lighter-vote-token');
- const plain=await (await worker.fetch(new Request('https://news.dev.pr/story?id=7'),env)).text();
+ const plain=await (await worker.fetch(new Request('https://news.dev.pr/story/7'),env)).text();
  expect(plain).not.toContain(takeEs);
  expect(plain).toContain('prnews-lighter-vote-token');
  const home=await (await worker.fetch(new Request('https://news.dev.pr/'),env)).text();
@@ -508,7 +508,7 @@ it('tells a stale client to reopen the satire instead of rating a replacement',a
 
 it('renders no vote numbers without the view and keeps the stats copy bilingual',async()=>{
  for (const lang of ['es','en'] as const) {
-  const html=await renderer.fetch(new Request('https://news.dev.pr/stats?lang='+lang),{items:[],translations:{},feeds:[]}).text();
+  const html=await renderer.fetch(new Request(lang==='en'?'https://news.dev.pr/en/stats':'https://news.dev.pr/stats'),{items:[],translations:{},feeds:[]}).text();
   const section=html.slice(html.indexOf('id="lighter-feedback"'),html.indexOf('id="clics"'));
   expect(section).toContain(lang==='es'?'La lectura de votos no está disponible.':'The vote read is unavailable.');
   expect(section).not.toContain('Up votes:');

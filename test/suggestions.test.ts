@@ -594,7 +594,7 @@ describe('double opt-in, tokens and owner notice', () => {
 			resetPace(db);
 			const confirmed = await suggestionsRoute(new Request(link!), env);
 			expect(confirmed?.status).toBe(303);
-			expect(confirmed?.headers.get('Location')).toBe('/sugerir/confirm?done=1&lang=en');
+			expect(confirmed?.headers.get('Location')).toBe('/en/sugerir/confirm?done=1');
 			expect(confirmed?.headers.get('Cache-Control')).toBe('no-store');
 			expect(await confirmed?.text()).toBe('');
 			expect(confirmed?.headers.get('Location')).not.toContain(token);
@@ -617,7 +617,7 @@ describe('double opt-in, tokens and owner notice', () => {
 			expect(String(ownerMail!.json.subject)).not.toMatch(/[\r\n\0]/);
 			expect(String(ownerMail!.json.text)).not.toMatch(/[\r\0]/);
 
-			const done = await suggestionsRoute(get('/sugerir/confirm?done=1&lang=en'), env);
+			const done = await suggestionsRoute(get('/en/sugerir/confirm?done=1'), env);
 			expect(done?.status).toBe(200);
 			expect(await done?.text()).toContain('Suggestion confirmed');
 
@@ -704,7 +704,7 @@ describe('double opt-in, tokens and owner notice', () => {
 			resetPace(db);
 			const response = await suggestionsRoute(get(`/suggest/confirm?token=${token}&lang=en`), env);
 			expect(response?.status).toBe(303);
-			expect(response?.headers.get('Location')).toBe('/sugerir/confirm?done=1&lang=en');
+			expect(response?.headers.get('Location')).toBe('/en/sugerir/confirm?done=1');
 			expect(row(db, 'SELECT status FROM source_suggestions').status).toBe('confirmed');
 		} finally { mock.restore(); }
 	});
@@ -740,12 +740,12 @@ describe('HTTP pages, bilingual UI and security headers', () => {
 
 	it.each([
 		['/sugerir', 'es'],
-		['/sugerir', 'en'],
+		['/en/sugerir', 'en'],
 		['/suggest', 'es'],
-		['/suggest', 'en'],
+		['/en/suggest', 'en'],
 	])('renders %s in %s with the complete bilingual form and strict headers', async (path, lang) => {
 		const { DB } = database(); const env = baseEnv(DB);
-		const response = await suggestionsRoute(get(`${path}?lang=${lang}`), env);
+		const response = await suggestionsRoute(get(path), env);
 		expect(response?.status).toBe(200);
 		const html = await response!.text();
 		const spanish = lang === 'es';
@@ -753,7 +753,7 @@ describe('HTTP pages, bilingual UI and security headers', () => {
 		expect(html).toContain(spanish ? 'Sugerir fuente' : 'Suggest a source');
 		expect(html).toContain(spanish ? 'Enviar sugerencia' : 'Send suggestion');
 		expect(html).toContain(spanish ? 'Tu correo electrónico (para confirmar que eres tú)' : 'Your email address (to confirm your submission)');
-		expect(html).toContain(`<form method="post" action="/sugerir?lang=${lang}">`);
+		expect(html).toContain(`<form method="post" action="${spanish ? '/sugerir' : '/en/sugerir'}">`);
 		expect(html).toContain(`name="lang" value="${lang}"`);
 		for (const field of ['kind', 'name', 'target', 'notes', 'email', 'x_presencia']) expect(html).toContain(`name="${field}"`);
 		expect(html).toContain('maxlength="120"');
@@ -764,8 +764,9 @@ describe('HTTP pages, bilingual UI and security headers', () => {
 		expect(html).toContain('data-action="suggest"');
 		expect(html).toContain('hreflang="es"');
 		expect(html).toContain('hreflang="en"');
-		expect(html).toContain('href="/sugerir?lang=es"');
-		expect(html).toContain('href="/sugerir?lang=en"');
+		expect(html).toContain('href="/sugerir"');
+		expect(html).toContain('href="/en/sugerir"');
+		expect(html).not.toMatch(/(\?|&|amp;)lang=/);
 		expect(html).not.toContain('cloudflareinsights');
 		expect(html).not.toContain('beacon.min.js');
 		expect(response?.headers.get('Cache-Control')).toBe('no-store');
@@ -842,18 +843,18 @@ describe('HTTP pages, bilingual UI and security headers', () => {
 
 	it('links to /sugerir from /fuentes and from the footer in both editions', async () => {
 		const data = { items: [], translations: {}, feeds: [] };
-		const fuentesEs = await renderer.fetch(get('/fuentes?lang=es'), data).text();
-		expect(fuentesEs).toContain('href="/sugerir?lang=es"');
+		const fuentesEs = await renderer.fetch(get('/fuentes'), data).text();
+		expect(fuentesEs).toContain('href="/sugerir"');
 		expect(fuentesEs).toContain('¿Falta un medio o un influencer de noticias?');
 		expect(fuentesEs).toContain('Sugerir fuente');
-		const fuentesEn = await renderer.fetch(get('/fuentes?lang=en'), data).text();
-		expect(fuentesEn).toContain('href="/sugerir?lang=en"');
+		const fuentesEn = await renderer.fetch(get('/en/fuentes'), data).text();
+		expect(fuentesEn).toContain('href="/en/sugerir"');
 		expect(fuentesEn).toContain('Is a news outlet or a news influencer missing?');
 		expect(fuentesEn).toContain('Suggest a source');
-		const homeEs = await renderer.fetch(get('/?lang=es'), data).text();
-		expect(homeEs).toContain('href="/sugerir?lang=es"');
-		const homeEn = await renderer.fetch(get('/?lang=en'), data).text();
-		expect(homeEn).toContain('href="/sugerir?lang=en"');
+		const homeEs = await renderer.fetch(get('/'), data).text();
+		expect(homeEs).toContain('href="/sugerir"');
+		const homeEn = await renderer.fetch(get('/en'), data).text();
+		expect(homeEn).toContain('href="/en/sugerir"');
 	});
 });
 

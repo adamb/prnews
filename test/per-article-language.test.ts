@@ -58,7 +58,7 @@ it('renders consistent per-article labels in the English edition (translated, wi
  const english = { ...base, url: 'https://www.sanjuandailystar.com/post/manati-pounds-caguas', title: 'Manatí pounds Caguas in BSNF semifinal opener', summary: 'The opener went to Manatí.' };
  const translation = { [spanish.url]: { originalTitle: spanish.title, originalSummary: spanish.summary, title: 'Senate approves the Conecta 60+ program', summary: 'A measure passed by the Senate.' } };
  const live = { items: [spanish, english], translations: translation, feeds: [] };
- const englishEdition = await renderer.fetch(new Request('https://example.com/?lang=en'), live).text();
+ const englishEdition = await renderer.fetch(new Request('https://example.com/en'), live).text();
  expect(englishEdition).toContain('Senate approves the Conecta 60+ program');
  expect(englishEdition).toContain('Translated · Original in Spanish'); // per-article label, not the source default
  expect(englishEdition).toContain('Original in English'); // the genuinely English item keeps its label

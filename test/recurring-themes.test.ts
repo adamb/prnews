@@ -207,7 +207,7 @@ describe('phrase themes', () => {
     expect(en).not.toMatch(/<details class="compare-caps"[^>]*\sopen[\s>]/);
     expect(en).toContain('How the count works');
     expect(en).toContain('aria-label="Phrases for this theme"');
-    expect(en).toContain('href="/story?id=12&amp;lang=en"');
+    expect(en).toContain('href="/en/story/12"');
     expect(en).not.toContain('/click?url=');
     expect(en).not.toContain('target="_blank"');
     expect(en).not.toContain('<img src=x');
@@ -215,7 +215,7 @@ describe('phrase themes', () => {
     expect(en).toContain('Government &amp; Politics');
     expect(en).toContain('Also counted in Government finances');
     expect(es).toContain('Temas detectados por frases');
-    expect(es).toContain('href="/story?id=12"');
+    expect(es).toContain('href="/story/12"');
     expect(es).not.toContain('lang=en');
     expect(es).toContain('También entra en Finanzas del gobierno');
     expect(es).toContain('Gobierno y Política');
@@ -224,11 +224,11 @@ describe('phrase themes', () => {
     expect(untracked).toContain('href="https://www.elnuevodia.com/luma/?a=1&amp;b=2"');
     expect(untracked).toContain('target="_blank" rel="noopener noreferrer"');
     expect(untracked).not.toContain('/click?url=');
-    expect(untracked).not.toContain('/story?id=');
+    expect(untracked).not.toContain('/story/');
 
     const tracked = renderRecurringThemes(built, 'es', true);
     expect(tracked).toContain('href="/click?url=https%3A%2F%2Fwww.elnuevodia.com%2Fluma%2F%3Fa%3D1%26b%3D2"');
-    expect(tracked).not.toContain('/story?id=');
+    expect(tracked).not.toContain('/story/');
 
     const empty = renderRecurringThemes(buildRecurringThemes([], NOW), 'en');
     expect(empty).toContain('No article in this window carries these phrases.');
@@ -309,7 +309,7 @@ describe('comparison page themes', () => {
   it('places the panel between the sections and the daily charts', async () => {
     const live = { items, translations, feeds: [], now: NOW };
     const es = await renderer.fetch(new Request('https://news.dev.pr/comparar'), live).text();
-    const en = await renderer.fetch(new Request('https://news.dev.pr/comparar?lang=en'), live).text();
+    const en = await renderer.fetch(new Request('https://news.dev.pr/en/comparar'), live).text();
     for (const html of [es, en]) {
       expect(html.indexOf('id="compare-topics"')).toBeLessThan(html.indexOf('id="temas-detectados"'));
       expect(html.indexOf('id="temas-detectados"')).toBeLessThan(html.indexOf('id="compare-days"'));
@@ -319,11 +319,11 @@ describe('comparison page themes', () => {
     expect(es).toContain('Temas detectados por frases');
     expect(en).toContain('Themes detected by phrases');
     expect(en).toContain('does not read the stored translation');
-    const statsEn = await renderer.fetch(new Request('https://news.dev.pr/stats?lang=en'), { items: [], translations: {}, feeds: [] }).text();
+    const statsEn = await renderer.fetch(new Request('https://news.dev.pr/en/stats'), { items: [], translations: {}, feeds: [] }).text();
     const statsEs = await renderer.fetch(new Request('https://news.dev.pr/stats'), { items: [], translations: {}, feeds: [] }).text();
-    expect(statsEn).toContain('href="/comparar?lang=en#temas-detectados"');
+    expect(statsEn).toContain('href="/en/comparar#temas-detectados"');
     expect(statsEn).toContain('Detected themes');
-    expect(statsEs).toContain('href="/comparar?lang=es#temas-detectados"');
+    expect(statsEs).toContain('href="/comparar#temas-detectados"');
     expect(statsEs).toContain('Temas detectados');
     expect(css).toContain('.theme-grid{display:grid;grid-template-columns:1fr');
     expect(css).toContain('.compare-open-quiet{background:transparent');

@@ -139,9 +139,9 @@ describe('news.pr English→Spanish translation direction', () => {
  it('shows the Spanish translation on the Spanish page and the original on the English page', async () => {
   const renderer = (await import('../src/render')).default;
   const cache = { [item.url]: spanishEntry() };
-  const es = await renderer.fetch(new Request('https://example.com/?lang=es'), { items: [item], translations: cache, feeds: [] }).text();
+  const es = await renderer.fetch(new Request('https://example.com/'), { items: [item], translations: cache, feeds: [] }).text();
   expect(es).toContain('Titular traducido del artículo');
-  const en = await renderer.fetch(new Request('https://example.com/?lang=en'), { items: [item], translations: cache, feeds: [] }).text();
+  const en = await renderer.fetch(new Request('https://example.com/en'), { items: [item], translations: cache, feeds: [] }).text();
   expect(en).toContain(item.title.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))); // the original English headline stays (HTML-escaped)
   expect(en).not.toContain('Titular traducido del artículo'); // no redundant AI output
  });
@@ -158,7 +158,7 @@ describe('news.pr card labels and content language', () => {
  const spanishItem: Item = { url: 'https://www.noticel.com/apagon-san-juan/', source: 'noticel', title: 'El apagón afectó a miles de familias en San Juan', summary: 'El servicio eléctrico se restableció durante la madrugada del jueves.', image: '', time: seen - 3600000, observed: false, section: 'energia', reason: 'test' };
  const englishTranslation: Translation = { originalTitle: spanishItem.title, originalSummary: spanishItem.summary, title: 'Power outage affected thousands of families in San Juan', summary: 'Electric service was restored early on Thursday morning.' };
  const sectionPage = (path: string, lang: 'es' | 'en', live: object) =>
-  import('../src/render').then(({ default: renderer }) => renderer.fetch(new Request(`https://example.com${path}?lang=${lang}`), live as never).text());
+  import('../src/render').then(({ default: renderer }) => renderer.fetch(new Request(`https://example.com${lang === 'en' ? '/en' : ''}${path}`), live as never).text());
  it('labels the Spanish edition’s translated news.pr card as Spanish text translated from English', async () => {
   const item = items[0];
   const cache = { [item.url]: { target: 'es' as const, originalTitle: item.title, originalSummary: item.summary, title: esTitle, summary: esSummary } };
@@ -210,10 +210,10 @@ describe('news.pr card labels and content language', () => {
   const renderer = (await import('../src/render')).default;
   const item = items[0];
   const hall = [{ url: item.url, clicks: 5, item, translation: { target: 'es' as const, originalTitle: item.title, originalSummary: item.summary, title: esTitle, summary: esSummary }, capturedAt: seen }];
-  const es = await (await renderer.fetch(new Request('https://example.com/hall?lang=es'), { items: [item], translations: {}, feeds: [], hall } as never)).text();
+  const es = await (await renderer.fetch(new Request('https://example.com/hall'), { items: [item], translations: {}, feeds: [], hall } as never)).text();
   expect(es).toContain(esTitle);
   expect(es).toContain(`<p lang="es">`); // the translated summary is Spanish content on the Spanish page
-  const en = await (await renderer.fetch(new Request('https://example.com/hall?lang=en'), { items: [], translations: {}, feeds: [], hall: [{ url: spanishItem.url, clicks: 5, item: spanishItem, translation: englishTranslation, capturedAt: seen }] } as never)).text();
+  const en = await (await renderer.fetch(new Request('https://example.com/en/hall'), { items: [], translations: {}, feeds: [], hall: [{ url: spanishItem.url, clicks: 5, item: spanishItem, translation: englishTranslation, capturedAt: seen }] } as never)).text();
   expect(en).toContain(`<p lang="en">`); // the classic ES→EN direction keeps lang="en"
  });
 });

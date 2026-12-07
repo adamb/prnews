@@ -192,7 +192,7 @@ it('restores one show label after hide, whether or not a line is cached', () => 
 });
 
 it('ships the wait copy with the English card and keeps the satire out of the HTML', async () => {
- const html = await renderer.fetch(new Request('https://news.dev.pr/?lang=en'), {items:[board], translations:{[board.url]:{originalTitle:board.title, originalSummary:board.summary, title:'Fiscal Supervision Board Demands Transparency from Government', summary:'The board demands transparency.'}}, feeds:[]}).text();
+ const html = await renderer.fetch(new Request('https://news.dev.pr/en'), {items:[board], translations:{[board.url]:{originalTitle:board.title, originalSummary:board.summary, title:'Fiscal Supervision Board Demands Transparency from Government', summary:'The board demands transparency.'}}, feeds:[]}).text();
  expect(html).toContain('Fiscal Supervision Board Demands Transparency from Government');
  expect(html).toContain(`data-lighter-url="${board.url}" data-lighter-lang="en"`);
  expect(html).toContain('Show satire');
