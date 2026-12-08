@@ -1084,7 +1084,7 @@ describe('headers, privacy and public surface', () => {
 	it('links to /admin from neither / nor /fuentes, and serves HEAD without a body', async () => {
 		const { DB } = database(); const env = baseEnv(DB);
 		const data = { items: [], translations: {}, feeds: [] };
-		for (const path of ['/?lang=es', '/?lang=en', '/fuentes?lang=es', '/fuentes?lang=en']) {
+		for (const path of ['/', '/en', '/fuentes', '/en/fuentes']) {
 			const html = await renderer.fetch(get(path), data).text();
 			expect(html).not.toContain('/admin');
 			expect(html).not.toContain('Panel de administración');
@@ -1100,12 +1100,15 @@ describe('headers, privacy and public surface', () => {
 		const { DB } = database(); const env = baseEnv(DB);
 		const mock = mockFetch(providerOk);
 		try {
-			expect(await adminSuggestionsRoute(get('/fuentes?lang=es'), env)).toBeUndefined();
+			expect(await adminSuggestionsRoute(get('/fuentes'), env)).toBeUndefined();
 			expect(await adminSuggestionsRoute(get('/administer'), env)).toBeUndefined();
 			const worker = (await import('../src/index')).default;
 			const response = await worker.fetch(get('/admin?lang=en'), env as any);
 			expect(response.status).toBe(200);
-			expect(await response.text()).toContain('Access restricted to the site owner');
+			const html = await response.text();
+			expect(html).toContain('Access restricted to the site owner');
+			expect(html).toContain('action="/en/search"');
+			expect(html).toContain('href="https://news.dev.pr/en">Back</a>');
 			expect(response.headers.get('Cache-Control')).toBe('no-store');
 			expect(response.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
 		} finally { mock.restore(); }

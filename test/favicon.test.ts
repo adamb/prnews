@@ -60,7 +60,7 @@ it('rejects non-GET/HEAD icon requests with 405 and an Allow header', async () =
 });
 
 it('every rendered page head links the icon set; icons are same-origin only', async () => {
-  const html = await worker.fetch(new Request('https://news.dev.pr/?lang=en'), noDb).then(r => r.text());
+  const html = await worker.fetch(new Request('https://news.dev.pr/en'), noDb).then(r => r.text());
   expect(html).toContain(faviconLinks);
   expect(html).toContain('<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">');
   expect(html).toContain('<link rel="icon" href="/favicon.svg" type="image/svg+xml">');

@@ -69,33 +69,34 @@ const excerpt = 'Extracto con & y "comillas" que no se reescribe.';
 
 describe('share payload', () => {
   it('adds only satire=1 when the line is open, and keeps the line out of the URL', () => {
-    expect(sharePath('/story?id=7', false)).toBe('/story?id=7');
-    expect(sharePath('/story?id=7&lang=en', false)).toBe('/story?id=7&lang=en');
-    expect(sharePath('/story?id=7', true)).toBe('/story?id=7&satire=1');
-    expect(sharePath('/story?id=7&lang=en', true)).toBe('/story?id=7&satire=1&lang=en');
-    expect(sharePath('/story?id=7', true)).not.toContain(marked);
-    expect(sharePath('/story?id=07', true)).toBe('');
-    expect(sharePath('/story?id=7&satire=1', true)).toBe('');
-    expect(sharePath('https://evil.example/story?id=7', true)).toBe('');
+    expect(sharePath('/story/7', false)).toBe('/story/7');
+    expect(sharePath('/en/story/7', false)).toBe('/en/story/7');
+    expect(sharePath('/story/7', true)).toBe('/story/7?satire=1');
+    expect(sharePath('/en/story/7', true)).toBe('/en/story/7?satire=1');
+    expect(sharePath('/story/7', true)).not.toContain(marked);
+    expect(sharePath('/story/07', true)).toBe('');
+    expect(sharePath('/story/7?satire=1', true)).toBe('');
+    expect(sharePath('/story?id=7', true)).toBe('');
+    expect(sharePath('https://evil.example/story/7', true)).toBe('');
 
-    const open = sharePayload('Titular', 'https://news.dev.pr/story?id=7&satire=1', 'es', marked);
+    const open = sharePayload('Titular', 'https://news.dev.pr/story/7?satire=1', 'es', marked);
     expect(open).toEqual({
       title: 'Titular',
-      url: 'https://news.dev.pr/story?id=7&satire=1',
+      url: 'https://news.dev.pr/story/7?satire=1',
       text: `${marked} — una mirada satírica con IA`,
     });
     expect(open.url).not.toContain(marked);
     expect(open.text).toContain('&');
     expect(shareClipboard(open)).toBe(`${open.text} ${open.url}`);
 
-    const english = sharePayload('Headline', 'https://news.dev.pr/story?id=7&satire=1&lang=en', 'en', englishLine);
+    const english = sharePayload('Headline', 'https://news.dev.pr/en/story/7?satire=1', 'en', englishLine);
     expect(english.text).toBe(`${englishLine} — AI satirical take`);
     expect(shareClipboard(english)).toBe(`${english.text} ${english.url}`);
 
-    const closed = sharePayload('Titular', 'https://news.dev.pr/story?id=7', 'es', '');
-    expect(closed).toEqual({ title: 'Titular', url: 'https://news.dev.pr/story?id=7' });
+    const closed = sharePayload('Titular', 'https://news.dev.pr/story/7', 'es', '');
+    expect(closed).toEqual({ title: 'Titular', url: 'https://news.dev.pr/story/7' });
     expect(closed).not.toHaveProperty('text');
-    expect(shareClipboard(closed)).toBe('https://news.dev.pr/story?id=7');
+    expect(shareClipboard(closed)).toBe('https://news.dev.pr/story/7');
   });
 
   it('builds the Web Share payload from the open card and falls back to the plain permalink', async () => {
@@ -171,36 +172,36 @@ describe('share payload', () => {
       return { shared, copied, assigned, note };
     }
 
-    const open = await click({ path: '/story?id=7', lang: 'es', title: headline, line: marked, expanded: true, mode: 'open' });
+    const open = await click({ path: '/story/7', lang: 'es', title: headline, line: marked, expanded: true, mode: 'open' });
     expect(open.shared).toEqual([{
       title: headline,
-      url: 'https://news.dev.pr/story?id=7&satire=1',
+      url: 'https://news.dev.pr/story/7?satire=1',
       text: `${marked} — una mirada satírica con IA`,
     }]);
     expect(JSON.stringify(open.shared)).not.toContain(encodeURIComponent(marked));
     expect((open.shared[0] as { url: string }).url).not.toContain(marked);
 
-    const closed = await click({ path: '/story?id=7&lang=en', lang: 'en', title: 'Headline', line: '', expanded: false, mode: '' });
-    expect(closed.shared).toEqual([{ title: 'Headline', url: 'https://news.dev.pr/story?id=7&lang=en' }]);
+    const closed = await click({ path: '/en/story/7', lang: 'en', title: 'Headline', line: '', expanded: false, mode: '' });
+    expect(closed.shared).toEqual([{ title: 'Headline', url: 'https://news.dev.pr/en/story/7' }]);
     expect(closed.shared[0]).not.toHaveProperty('text');
 
-    const hidden = await click({ path: '/story?id=7', lang: 'es', title: headline, line: marked, expanded: false, mode: 'closed' });
-    expect(hidden.shared).toEqual([{ title: headline, url: 'https://news.dev.pr/story?id=7' }]);
+    const hidden = await click({ path: '/story/7', lang: 'es', title: headline, line: marked, expanded: false, mode: 'closed' });
+    expect(hidden.shared).toEqual([{ title: headline, url: 'https://news.dev.pr/story/7' }]);
 
-    const fallback = await click({ path: '/story?id=7', lang: 'es', title: headline, line: marked, expanded: true, mode: 'open', fail: 'share' });
-    expect(fallback.copied).toEqual([`${marked} — una mirada satírica con IA https://news.dev.pr/story?id=7&satire=1`]);
+    const fallback = await click({ path: '/story/7', lang: 'es', title: headline, line: marked, expanded: true, mode: 'open', fail: 'share' });
+    expect(fallback.copied).toEqual([`${marked} — una mirada satírica con IA https://news.dev.pr/story/7?satire=1`]);
     expect(fallback.note.textContent).toBe('Enlace copiado');
 
-    const aborted = await click({ path: '/story?id=7', lang: 'es', title: headline, line: marked, expanded: true, mode: 'open', fail: 'abort' });
+    const aborted = await click({ path: '/story/7', lang: 'es', title: headline, line: marked, expanded: true, mode: 'open', fail: 'abort' });
     expect(aborted.copied).toEqual([]);
     expect(aborted.assigned).toEqual([]);
 
-    const copiedUrl = await click({ path: '/story?id=7&lang=en', lang: 'en', title: 'Headline', line: '', expanded: false, mode: '', share: false });
-    expect(copiedUrl.copied).toEqual(['https://news.dev.pr/story?id=7&lang=en']);
+    const copiedUrl = await click({ path: '/en/story/7', lang: 'en', title: 'Headline', line: '', expanded: false, mode: '', share: false });
+    expect(copiedUrl.copied).toEqual(['https://news.dev.pr/en/story/7']);
     expect(copiedUrl.note.textContent).toBe('Link copied');
 
-    const navigated = await click({ path: '/story?id=7', lang: 'es', title: headline, line: '', expanded: false, mode: '', share: false, clipboard: false });
-    expect(navigated.assigned).toEqual(['https://news.dev.pr/story?id=7']);
+    const navigated = await click({ path: '/story/7', lang: 'es', title: headline, line: '', expanded: false, mode: '', share: false, clipboard: false });
+    expect(navigated.assigned).toEqual(['https://news.dev.pr/story/7']);
   });
 });
 
@@ -215,7 +216,7 @@ describe('satire share landing', () => {
     expect(lighterClientScript).toContain(SATIRE_BLOCK_LABEL.es);
     expect(lighterClientScript).toContain(SATIRE_BLOCK_LABEL.en);
 
-    const html = await (await render(`/story?id=7&satire=1&cb=${now}`, [item], { story: true, storyIds: { [item.url]: 7 }, lighter })).text();
+    const html = await (await render(`/story/7?satire=1&cb=${now}`, [item], { story: true, storyIds: { [item.url]: 7 }, lighter })).text();
     const head = headOf(html);
     const card = articleOf(html, headline);
     const preview = `${SATIRE_PREVIEW_PREFIX.es}${marked}`;
@@ -223,26 +224,26 @@ describe('satire share landing', () => {
     expect(head).toContain(`<meta property="og:description" content="${esc(preview)}">`);
     expect(head).toContain(`<meta name="twitter:description" content="${esc(preview)}">`);
     expect(head).toContain('<meta property="og:image" content="https://img.example/photo.jpg">');
-    expect(head).toContain('<meta property="og:url" content="https://news.dev.pr/story?id=7">');
-    expect(head).toContain('<link rel="canonical" href="https://news.dev.pr/story?id=7">');
+    expect(head).toContain('<meta property="og:url" content="https://news.dev.pr/story/7">');
+    expect(head).toContain('<link rel="canonical" href="https://news.dev.pr/story/7">');
     expect(head).not.toContain('satire=1');
     expect(head).not.toContain('cb=');
     expect(head.match(/rel="canonical"/g)).toHaveLength(1);
     expect(head.match(/name="robots"/g)).toHaveLength(1);
     expect(head).toContain(NOINDEX_FOLLOW);
-    expect(head).toContain('<link rel="alternate" hreflang="es" href="https://news.dev.pr/story?id=7">');
+    expect(head).toContain('<link rel="alternate" hreflang="es" href="https://news.dev.pr/story/7">');
     expect(card).toContain('data-cached="1"');
     expect(card).toContain('data-mode="open"');
     expect(card).toContain('aria-expanded="true"');
     expect(card).toContain('>Ocultar sátira<');
     expect(card).toContain(`<small>${SATIRE_BLOCK_LABEL.es}</small><br><span>${esc(marked)}</span>`);
-    expect(card).toContain('data-share-path="/story?id=7"');
+    expect(card).toContain('data-share-path="/story/7"');
     expect(card).not.toContain('satire=1');
     expect(card).not.toContain(encodeURIComponent(marked));
     expect(html).toContain('/click?url=' + encodeURIComponent(item.url));
     expect(html).toContain(esc(headline));
 
-    const plain = await (await render('/story?id=7', [item], { story: true, storyIds: { [item.url]: 7 }, lighter })).text();
+    const plain = await (await render('/story/7', [item], { story: true, storyIds: { [item.url]: 7 }, lighter })).text();
     const plainHead = headOf(plain);
     expect(plainHead).toContain(`<meta property="og:description" content="${esc(excerpt)}">`);
     expect(plainHead).not.toContain('twitter:description');
@@ -262,15 +263,15 @@ describe('satire share landing', () => {
   });
 
   it('uses the English line on the English satire link and keeps a real https image', async () => {
-    const html = await (await render('/story?id=7&satire=1&lang=en', [item], { story: true, storyIds: { [item.url]: 7 }, lighter, translations: { [item.url]: english } })).text();
+    const html = await (await render('/en/story/7?satire=1', [item], { story: true, storyIds: { [item.url]: 7 }, lighter, translations: { [item.url]: english } })).text();
     const head = headOf(html);
     const preview = `${SATIRE_PREVIEW_PREFIX.en}${englishLine}`;
     expect(head).toContain(`<meta property="og:title" content="${esc(english.title)}">`);
     expect(head).toContain(`<meta property="og:description" content="${esc(preview)}">`);
     expect(head).toContain(`<meta name="twitter:description" content="${esc(preview)}">`);
     expect(head).toContain('<meta property="og:image" content="https://img.example/photo.jpg">');
-    expect(head).toContain('<link rel="canonical" href="https://news.dev.pr/story?id=7&amp;lang=en">');
-    expect(head).toContain('<meta property="og:url" content="https://news.dev.pr/story?id=7&amp;lang=en">');
+    expect(head).toContain('<link rel="canonical" href="https://news.dev.pr/en/story/7">');
+    expect(head).toContain('<meta property="og:url" content="https://news.dev.pr/en/story/7">');
     expect(head).not.toContain('satire=1');
     expect(head).toContain(NOINDEX_FOLLOW);
     expect(head.match(/name="robots"/g)).toHaveLength(1);
@@ -278,24 +279,24 @@ describe('satire share landing', () => {
     expect(card).toContain('>Hide satire<');
     expect(card).toContain(`<span>${esc(englishLine)}</span>`);
     expect(card).toContain(SATIRE_BLOCK_LABEL.en);
-    expect(card).toContain('data-share-path="/story?id=7&amp;lang=en"');
+    expect(card).toContain('data-share-path="/en/story/7"');
     expect(card).toContain('aria-expanded="true"');
     expect(html).toContain('/click?url=' + encodeURIComponent(item.url));
   });
 
   it('keeps the ordinary story page when the stored line is missing or invalid', async () => {
-    const missing = await (await render('/story?id=7&satire=1', [item], { story: true, storyIds: { [item.url]: 7 } })).text();
+    const missing = await (await render('/story/7?satire=1', [item], { story: true, storyIds: { [item.url]: 7 } })).text();
     expect(headOf(missing)).toContain(`<meta property="og:description" content="${esc(excerpt)}">`);
     expect(headOf(missing)).not.toContain('twitter:description');
     expect(headOf(missing)).toContain(NOINDEX_FOLLOW);
-    expect(headOf(missing)).toContain('<link rel="canonical" href="https://news.dev.pr/story?id=7">');
+    expect(headOf(missing)).toContain('<link rel="canonical" href="https://news.dev.pr/story/7">');
     expect(missing).not.toContain(marked);
     expect(articleOf(missing, headline)).toContain('>Mostrar sátira<');
     expect(articleOf(missing, headline)).toContain('aria-expanded="false"');
 
     const invalidLine = 'The headline waited around and then filed the same joke twice.';
     expect(valid(invalidLine, item, 'es')).toBe(false);
-    const invalid = await (await render('/story?id=7&satire=1', [item], { story: true, storyIds: { [item.url]: 7 }, lighter: { [key(item, 'es')]: invalidLine } })).text();
+    const invalid = await (await render('/story/7?satire=1', [item], { story: true, storyIds: { [item.url]: 7 }, lighter: { [key(item, 'es')]: invalidLine } })).text();
     expect(invalid).not.toContain(invalidLine);
     expect(headOf(invalid)).toContain(`<meta property="og:description" content="${esc(excerpt)}">`);
     expect(headOf(invalid)).not.toContain('twitter:description');
@@ -403,7 +404,7 @@ describe('story satire route', () => {
     const run = vi.fn(() => { throw new Error('model called'); });
     const bound = { ...env, AI: { run } } as unknown as Env;
     seen.length = 0;
-    const page = await worker.fetch(new Request(`https://news.dev.pr/story?id=${id}&satire=1&cb=share-${now}`), bound);
+    const page = await worker.fetch(new Request(`https://news.dev.pr/story/${id}?satire=1&cb=share-${now}`), bound);
     expect(page.status).toBe(200);
     expect(page.headers.get('content-type')).toContain('text/html');
     const html = await page.text();
@@ -413,7 +414,7 @@ describe('story satire route', () => {
     expect(html).toContain('/click?url=' + encodeURIComponent(item.url));
     expect(head).toContain(`<meta property="og:description" content="${esc(SATIRE_PREVIEW_PREFIX.es + line)}">`);
     expect(head).toContain(`<meta name="twitter:description" content="${esc(SATIRE_PREVIEW_PREFIX.es + line)}">`);
-    expect(head).toContain(`<link rel="canonical" href="https://news.dev.pr/story?id=${id}">`);
+    expect(head).toContain(`<link rel="canonical" href="https://news.dev.pr/story/${id}">`);
     expect(head).not.toContain('satire=1');
     expect(head).toContain(NOINDEX_FOLLOW);
     expect(run).not.toHaveBeenCalled();
@@ -424,7 +425,7 @@ describe('story satire route', () => {
     expect(valid(invalidLine, item, 'es')).toBe(false);
     sql.prepare('UPDATE lighter_cache SET text=? WHERE key=?').run(invalidLine, key(item, 'es'));
     seen.length = 0;
-    const withheld = await worker.fetch(new Request(`https://news.dev.pr/story?id=${id}&satire=1&cb=share-invalid-${now}`), bound);
+    const withheld = await worker.fetch(new Request(`https://news.dev.pr/story/${id}?satire=1&cb=share-invalid-${now}`), bound);
     const withheldHtml = await withheld.text();
     expect(withheldHtml).not.toContain(invalidLine);
     expect(withheldHtml).not.toContain(esc(invalidLine));
@@ -441,7 +442,7 @@ describe('satire landing layout', () => {
   it('shows the open line and the hide control at 390 and 1440', async () => {
     const item = story({ title: headline, summary: excerpt, image: 'https://img.example/photo.jpg' });
     expect(valid(marked, item, 'es')).toBe(true);
-    const html = await (await render(`/story?id=7&satire=1&cb=layout-${now}`, [item], { story: true, storyIds: { [item.url]: 7 }, lighter: { [key(item, 'es')]: marked } })).text();
+    const html = await (await render(`/story/7?satire=1&cb=layout-${now}`, [item], { story: true, storyIds: { [item.url]: 7 }, lighter: { [key(item, 'es')]: marked } })).text();
     const browser = await chromium.launch({
       executablePath: chromium.executablePath(),
       args: ['--no-sandbox', '--disable-dev-shm-usage'],
@@ -456,7 +457,7 @@ describe('satire landing layout', () => {
           if (url.includes('/api/lighter')) { lighterHits += 1; return route.abort(); }
           return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
         });
-        await page.goto(`https://news.dev.pr/story?id=7&satire=1&cb=layout-${now}-${width}`, { waitUntil: 'domcontentloaded' });
+        await page.goto(`https://news.dev.pr/story/7?satire=1&cb=layout-${now}-${width}`, { waitUntil: 'domcontentloaded' });
         await page.evaluate(`window.__shares=[]; navigator.share=function(data){ window.__shares.push(data); return Promise.resolve(); };`);
         const before = await page.evaluate<{ scroll: number; client: number; note: string; ask: string; expanded: string; link: string; clamp: string }>(`(() => ({
           scroll: document.documentElement.scrollWidth,
@@ -486,7 +487,7 @@ describe('satire landing layout', () => {
         expect(shared).toEqual([{
           title: headline,
           text: `${marked} — una mirada satírica con IA`,
-          url: `https://news.dev.pr/story?id=7&satire=1`,
+          url: `https://news.dev.pr/story/7?satire=1`,
         }]);
         expect(shared[0].url).not.toContain(marked);
         await page.locator('.lighter-ask').click();
@@ -512,7 +513,7 @@ describe('satire landing layout', () => {
         await page.evaluate('window.__shares=[]');
         await reshared.click();
         const second = await page.evaluate<Array<{ url: string; text?: string }>>('window.__shares');
-        expect(second[0].url).toBe('https://news.dev.pr/story?id=7&satire=1');
+        expect(second[0].url).toBe('https://news.dev.pr/story/7?satire=1');
         expect(second[0].text).toContain(marked);
       }
     } finally {

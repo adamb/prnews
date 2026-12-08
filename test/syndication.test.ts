@@ -70,9 +70,10 @@ it('lists only own news.dev.pr story permalinks in the sitemap', async () => {
   expect(response?.headers.get('Content-Type')).toBe('application/xml; charset=utf-8');
   const xml = await response!.text();
   expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">');
+  expect(xml).not.toMatch(/(\?|&|amp;)lang=/);
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-  expect(locs.filter(l=>l.includes('/story?'))).toEqual(storyIds(sql).map(id => `${SITE_ORIGIN}/story?id=${id}`));
-  expect(locs.every(l => l.startsWith(SITE_ORIGIN+'/'))).toBe(true); // own permalinks only
+  expect(locs.filter(l => /\/story\/\d+$/.test(l))).toEqual(storyIds(sql).map(id => `${SITE_ORIGIN}/story/${id}`));
+  expect(locs.every(l => l.startsWith(SITE_ORIGIN + '/'))).toBe(true); // own permalinks only
   expect(xml).not.toContain('example.com/a/'); // foreign article URLs are never listed
   expect((await rssRoute(new Request('https://news.dev.pr/feed.xml'), DB, NOW))?.headers.get('Content-Type')).toBe('application/rss+xml; charset=utf-8');
   expect(await syndicationRoute(new Request('https://news.dev.pr/sitemap.xml'), DB, NOW)).toBeDefined();
@@ -82,6 +83,24 @@ it('lists only own news.dev.pr story permalinks in the sitemap', async () => {
   expect(head?.headers.get('Content-Type')).toBe('application/xml; charset=utf-8');
   expect(await head!.text()).toBe('');
   expect((await sitemapRoute(new Request('https://news.dev.pr/sitemap.xml', { method: 'POST' }), DB, NOW))?.status).toBe(405);
+  // Corrupt a stored row's payload so currentItem cannot produce a renderable story: sitemap must omit it.
+  seed(sql, item('https://example.com/corrupt/', 'Corrupt', 'noticel', NOW - 3 * HOUR));
+  const corruptId = (sql.prepare('SELECT id FROM story_ids WHERE url=?').get('https://example.com/corrupt/') as { id: number }).id;
+  sql.exec('DROP TRIGGER archive_changed_article; DROP TRIGGER articles_fts_upd;');
+  sql.prepare('UPDATE articles SET payload=? WHERE url=?').run('{not-json', 'https://example.com/corrupt/');
+  const afterCorrupt = await (await sitemapRoute(new Request('https://news.dev.pr/sitemap.xml'), DB, NOW))!.text();
+  expect(afterCorrupt).not.toContain(`/story/${corruptId}`);
+});
+
+it('honors SITEMAP_LIMIT for story entries', async () => {
+  const { sql, DB } = setup();
+  const total = SITEMAP_LIMIT + 15;
+  for (let i = 0; i < total; i++) {
+    seed(sql, item(`https://example.com/s-${i}/`, `Historia ${i}`, 'noticel', NOW - i * 1000));
+  }
+  const xml = await (await sitemapRoute(new Request('https://news.dev.pr/sitemap.xml'), DB, NOW))!.text();
+  const storyLocs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]).filter(l => /\/story\/\d+$/.test(l));
+  expect(storyLocs).toHaveLength(SITEMAP_LIMIT);
 });
 
 it('resolves /story ids through current articles with an archive fallback after rotation', async () => {
@@ -89,7 +108,9 @@ it('resolves /story ids through current articles with an archive fallback after 
   const a = item('https://example.com/a/', 'Historia viva', 'noticel', NOW - HOUR);
   seed(sql, a);
   const id = storyIds(sql)[0];
-  expect(storyPermalink('https://news.dev.pr/', id)).toBe('https://news.dev.pr/story?id=1');
+  expect(storyPermalink('https://news.dev.pr/', id)).toBe('https://news.dev.pr/story/1');
+  expect(storyPermalink('https://news.dev.pr/', id, 'es')).toBe('https://news.dev.pr/story/1');
+  expect(storyPermalink('https://news.dev.pr/', id, 'en')).toBe('https://news.dev.pr/en/story/1');
   const live = await storyLookup(DB, id);
   expect(live).toMatchObject({ item: { url: a.url, title: a.title }, publishedAt: a.time, from: 'articles' });
   expect(live?.translation).toBeNull();

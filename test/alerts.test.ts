@@ -313,7 +313,7 @@ describe('double opt-in, tokens and sessions', () => {
 			const payload = JSON.parse((await getOutbox(env, 'confirm').first<any>()).payload);
 			const response = await alertsRoute(get(`/alerts/confirm?token=${payload.token}`), env);
 			expect(response?.status).toBe(303);
-			expect(response?.headers.get('Location')).toBe('/alerts?lang=es');
+			expect(response?.headers.get('Location')).toBe('/alerts');
 			const cookie = response?.headers.get('Set-Cookie') ?? '';
 			expect(cookie.startsWith('alerts_session=')).toBe(true);
 			expect(cookie).toContain('HttpOnly');
@@ -324,7 +324,7 @@ describe('double opt-in, tokens and sessions', () => {
 			const managedHtml = await managed!.text();
 			for (const label of ['playa', 'Crear alerta', 'Guardar', 'Pausar', 'Eliminar']) expect(managedHtml).toContain(label);
 			const replay = await alertsRoute(get(`/alerts/confirm?token=${payload.token}`, { Cookie: cookie.split(';')[0] }), env);
-			expect(replay?.headers.get('Location')).toBe('/alerts?lang=es');
+			expect(replay?.headers.get('Location')).toBe('/alerts');
 			expect(replay?.headers.get('Set-Cookie')).toBeNull();
 
 			const html = await response?.text();
@@ -915,7 +915,7 @@ describe('prior-day pending signup regression', () => {
   mockFetch(c=>c.url.includes('siteverify')?turnstileOk():Response.json({success:true}));
   await subscribe(env,{email:'regression@example.org',phrase:'luma',captcha:'valid'},now-2*86400000);
   db.exec('DELETE FROM alert_outbox');
-  const html=await renderer.fetch(get('/signup?lang=en'),{items:[],translations:{},feeds:[],alerts:{available:true,siteKey:'0xSITEKEY'}}).text();
+  const html=await renderer.fetch(get('/en/signup'),{items:[],translations:{},feeds:[],alerts:{available:true,siteKey:'0xSITEKEY'}}).text();
   const form=html.match(/<form class="signup-form"[\s\S]*?<\/form>/)![0];
   const fields: Record<string,string>={};
   for(const input of form.matchAll(/<input\b[^>]*>/g)) {
@@ -1046,21 +1046,23 @@ describe('email-only recovery and edition persistence', () => {
   const {DB,db} = database(); const env = baseEnv(DB); seedPendingLogin(db, Date.now());
   const before = db.prepare('SELECT * FROM alert_watchers').get();
   const mock = mockFetch(c => c.url.includes('siteverify') ? turnstileOk('signin') : Response.json({id:'recovered'}));
-  const home = await renderer.fetch(get('/?lang='+lang), {items:[],translations:{},feeds:[]}).text();
+  const homePath = lang === 'en' ? '/en' : '/';
+  const alertsPath = lang === 'en' ? '/en/alerts' : '/alerts';
+  const home = await renderer.fetch(get(homePath), {items:[],translations:{},feeds:[]}).text();
   const link = home.match(new RegExp('href="([^" ]+)">'+(lang==='en'?'My alerts':'Mis alertas')+'</a>'))![1].replaceAll('&amp;','&');
-  expect(new URL(link,'https://news.dev.pr').searchParams.get('lang') ?? 'es').toBe(lang);
+  expect(link).toBe(alertsPath);
   const page = await (await alertsRoute(get(link),env))!.text();
   expect(page).toContain(`<html lang="${lang}">`);
   expect(page).not.toContain('name="phrase"');
   const action = page.match(/<form method="post" action="([^"]+)"/)![1];
-  expect(action).toBe('/alerts/signin?lang='+lang);
+  expect(action).toBe(lang==='en'?'/en/alerts/signin':'/alerts/signin');
   expect(page).toContain(`name="lang" value="${lang}"`);
   const fields = captchaForm({email:'recover@example.org',lang,x_presencia:'autofill'});
   const response = await alertsRoute(post(action,fields),env);
   expect(response?.status).toBe(202);
   const body = await response!.text();
   expect(body).toContain(`<html lang="${lang}">`);
-  expect(body).toContain(`href="https://news.dev.pr/?lang=${lang}">${lang==='en'?'Back':'Volver'}</a>`);
+  expect(body).toContain(`href="https://news.dev.pr${homePath}">${lang==='en'?'Back':'Volver'}</a>`);
   expect(body).toContain(lang==='en'?'If you previously created an alert':'Si ya creaste una alerta');
   expect(body).not.toContain(lang==='en'?'Si ya creaste una alerta':'If you previously created an alert');
   expect(db.prepare('SELECT * FROM alert_watchers').get()).toEqual(before);
@@ -1080,7 +1082,7 @@ describe('email-only recovery and edition persistence', () => {
   expect(db.prepare('SELECT token_hash FROM alert_tokens WHERE expires_at>?').get(Date.now())?.token_hash).not.toBe(token);
   const confirmed = await alertsRoute(new Request(confirmation),env);
   expect(confirmed?.status).toBe(303);
-  expect(confirmed?.headers.get('Location')).toBe('/alerts?lang='+lang);
+  expect(confirmed?.headers.get('Location')).toBe(alertsPath);
   const cookie = confirmed!.headers.get('Set-Cookie')!.split(';')[0];
   const managed = await (await alertsRoute(get(confirmed!.headers.get('Location')!,{Cookie:cookie}),env))!.text();
   expect(managed).toContain(`<html lang="${lang}">`);
@@ -1134,18 +1136,20 @@ describe('email-only recovery and edition persistence', () => {
  it.each(['es','en'] as const)('renders retry, validation, blocked origin and expired link in %s only',async lang=>{
   const {DB,db}=database(); const env=baseEnv(DB);
   mockFetch(c=>c.url.includes('siteverify')?turnstileOk('signin'):Response.json({id:'ok'}));
+  const prefix = lang === 'en' ? '/en' : '';
+  const homePath = lang === 'en' ? '/en' : '/';
   const cases:[Request,number,string,string][]=[
-   [post('/alerts/signin?lang='+lang,{email:'bad@example.org'}),400,'No pudimos verificar','We could not verify'],
-   [post('/alerts/signin?lang='+lang,captchaForm({email:'not-an-email'})),400,'Ingresa un correo válido','Enter a valid email'],
-   [post('/alerts/signin?lang='+lang,captchaForm({email:'bad@example.org'}),{Origin:'https://foreign.example'}),403,'El envío se detuvo','Your submission stopped'],
-   [get('/alerts/confirm?lang='+lang),200,'Este enlace no abrió','This link did not open'],
-   [get('/alerts/in?lang='+lang),200,'Enlace no válido','Link invalid'],
+   [post(prefix+'/alerts/signin',{email:'bad@example.org'}),400,'No pudimos verificar','We could not verify'],
+   [post(prefix+'/alerts/signin',captchaForm({email:'not-an-email'})),400,'Ingresa un correo válido','Enter a valid email'],
+   [post(prefix+'/alerts/signin',captchaForm({email:'bad@example.org'}),{Origin:'https://foreign.example'}),403,'El envío se detuvo','Your submission stopped'],
+   [get(prefix+'/alerts/confirm'),200,'Este enlace no abrió','This link did not open'],
+   [get(prefix+'/alerts/in'),200,'Enlace no válido','Link invalid'],
   ];
   for(const [request,status,es,en] of cases) {
    const response=await alertsRoute(request,env);expect(response?.status).toBe(status);
    const html=await response!.text();expect(html).toContain(`<html lang="${lang}">`);
    expect(html).toContain(lang==='en'?en:es);expect(html).not.toContain(lang==='en'?es:en);
-   expect(html).toContain(`href="https://news.dev.pr/?lang=${lang}"`);
+   expect(html).toContain(`href="https://news.dev.pr${homePath}"`);
   }
   expect(db.prepare('SELECT count(*) AS n FROM alert_outbox').get()?.n).toBe(0);
  });
@@ -1178,7 +1182,9 @@ describe('clear add versus edit controls', () => {
   const { session, watcherId } = await activated(env, { phrase: 'Act 60', language: lang });
   const headers = { Cookie: `alerts_session=${session.secret}` };
   const before = db.prepare('SELECT * FROM alert_watchers WHERE id=?').get(watcherId);
-  const response = await alertsRoute(get(`/alerts?lang=${lang}`, headers), env);
+  const alertsPath = lang === 'en' ? '/en/alerts' : '/alerts';
+  const watcherPath = lang === 'en' ? '/en/alerts/watcher' : '/alerts/watcher';
+  const response = await alertsRoute(get(alertsPath, headers), env);
   const html = await response!.text();
   expect(response?.headers.get('Cache-Control')).toBe('no-store');
   expect(html).toContain(lang === 'en' ? 'Add a new alert' : 'Añadir una alerta nueva');
@@ -1196,7 +1202,7 @@ describe('clear add versus edit controls', () => {
   expect(forms).toHaveLength(2);
   for (const form of forms) {
    expect(form.match(/<form\b/g)).toHaveLength(1);
-   expect(form).toContain(`action="/alerts/watcher?lang=${lang}"`);
+   expect(form).toContain(`action="${watcherPath}"`);
    expect(form).toContain(`name="csrf" value="${session.csrf}"`);
    expect(form).toContain(`name="id" value="${watcherId}"`);
   }
@@ -1205,16 +1211,16 @@ describe('clear add versus edit controls', () => {
   expect(forms[1]).toContain('name="action" value="pause"');
   expect(forms[1]).toContain('name="action" value="delete"');
   const cancel = detail.match(/href="([^"]+)">(?:Cancel|Cancelar)<\/a>/)![1];
-  expect(cancel).toBe(`/alerts?lang=${lang}`);
+  expect(cancel).toBe(alertsPath);
   await alertsRoute(get(cancel, headers), env);
   expect(db.prepare('SELECT * FROM alert_watchers WHERE id=?').get(watcherId)).toEqual(before);
   // Save is the sole edit mutation; quick actions still work without a phrase input.
-  const saved = await alertsRoute(post(`/alerts/watcher?lang=${lang}`, { csrf: session.csrf, id: watcherId, action: 'edit', phrase: 'Act 60 taxes' }, headers), env);
+  const saved = await alertsRoute(post(watcherPath, { csrf: session.csrf, id: watcherId, action: 'edit', phrase: 'Act 60 taxes' }, headers), env);
   expect(saved?.status).toBe(303);
-  expect(saved?.headers.get('Location')).toBe(`/alerts?lang=${lang}`);
+  expect(saved?.headers.get('Location')).toBe(alertsPath);
   expect(db.prepare('SELECT phrase FROM alert_watchers WHERE id=?').get(watcherId)?.phrase).toBe('Act 60 taxes');
-  await alertsRoute(post(`/alerts/watcher?lang=${lang}`, { csrf: session.csrf, id: watcherId, action: 'pause' }, headers), env);
-  const paused = await (await alertsRoute(get(`/alerts?lang=${lang}`, headers), env))!.text();
+  await alertsRoute(post(watcherPath, { csrf: session.csrf, id: watcherId, action: 'pause' }, headers), env);
+  const paused = await (await alertsRoute(get(alertsPath, headers), env))!.text();
   expect(paused).toContain('name="action" value="resume"');
   expect(paused).toContain(lang === 'en' ? '· paused' : '· pausada');
  });
@@ -1227,7 +1233,7 @@ describe('signed-in alert account identity', () => {
   const { session } = await activated(env, { email: 'owner@example.org', phrase: 'Act 60' });
   const headers = { Cookie: `alerts_session=${session.secret}` };
   // A hostile query parameter cannot select or impersonate the account being displayed.
-  const path = `/alerts?lang=${lang}&email=other@example.org`;
+  const path = `${lang === 'en' ? '/en/alerts' : '/alerts'}?email=other@example.org`;
   const response = await alertsRoute(get(path, headers), env);
   const html = await response!.text();
   expect(response!.headers.get('Cache-Control')).toBe('no-store');
@@ -1242,7 +1248,7 @@ describe('signed-in alert account identity', () => {
    const loggedOut = await alertsRoute(get(path, cookie ? { Cookie: cookie } : {}), env);
    const publicHtml = await loggedOut!.text();
    expect(loggedOut!.headers.get('Cache-Control')).toBe('no-store');
-   expect(publicHtml).toContain(`action="/alerts/signin?lang=${lang}"`);
+   expect(publicHtml).toContain(`action="${lang === 'en' ? '/en/alerts/signin' : '/alerts/signin'}"`);
    expect(publicHtml).toContain(lang === 'en' ? 'Email me a link' : 'Enviarme un enlace');
    expect(publicHtml).not.toContain('<p class="signed-in">');
    expect(publicHtml).not.toContain('owner@example.org');
@@ -1257,7 +1263,7 @@ describe('signed-in alert account identity', () => {
   const { session } = await activated(env);
   // Defense in depth even if imported/corrupt data bypassed signup email validation.
   db.prepare('UPDATE alert_accounts SET email=? WHERE id=?').run('<img src=x onerror="alert(1)">&\'@example.org', session.account_id);
-  const html = await (await alertsRoute(get('/alerts?lang=en', { Cookie: `alerts_session=${session.secret}` }), env))!.text();
+  const html = await (await alertsRoute(get('/en/alerts', { Cookie: `alerts_session=${session.secret}` }), env))!.text();
   expect(html).toContain('&lt;img src=x onerror=&quot;alert(1)&quot;&gt;&amp;&#39;@example.org');
   expect(html).not.toContain('<img src=x');
  });
@@ -1268,11 +1274,13 @@ describe('alerts home navigation', () => {
   const { DB } = database(); const env = baseEnv(DB);
   mockFetch(c => c.url.includes('siteverify') ? turnstileOk() : Response.json({ id: 'test-only' }));
   const { session } = await activated(env);
+  const prefix = lang === 'en' ? '/en' : '';
+  const homePath = lang === 'en' ? '/en' : '/';
   const responses = [
-   await alertsRoute(get(`/alerts?lang=${lang}`), env),
-   await alertsRoute(get(`/alerts?lang=${lang}`, { Cookie: `alerts_session=${session.secret}` }), env),
-   await alertsRoute(get(`/alerts/confirm?token=invalid&lang=${lang}`), env),
-   await alertsRoute(post(`/alerts/signin?lang=${lang}`, { email: 'fixture@example.org' }, { Origin: 'https://other.example' }), env),
+   await alertsRoute(get(`${prefix}/alerts`), env),
+   await alertsRoute(get(`${prefix}/alerts`, { Cookie: `alerts_session=${session.secret}` }), env),
+   await alertsRoute(get(`${prefix}/alerts/confirm?token=invalid`), env),
+   await alertsRoute(post(`${prefix}/alerts/signin`, { email: 'fixture@example.org' }, { Origin: 'https://other.example' }), env),
   ];
   for (const response of responses) {
    expect(response).toBeTruthy();
@@ -1285,13 +1293,14 @@ describe('alerts home navigation', () => {
    expect(csp).toContain("font-src 'self'");
    const html = await response!.text();
    expect(html).toContain('<header class="wrap masthead">');
-   expect(html).toContain(`<a class="brand" href="/?lang=${lang}">news<b>.dev.pr</b></a>`);
+   expect(html).toContain(`<a class="brand" href="${homePath}">news<b>.dev.pr</b></a>`);
    expect(html).toContain(lang === 'en' ? 'Puerto Rico News' : 'Noticias de Puerto Rico');
    expect(html).toContain('class="languages"');
    expect(html).toContain('id="theme"');
    expect(html).toContain('<main id="contenido" class="wrap"><div class="alerts-page">');
    expect(html).toContain('<footer>');
-   expect(html).toContain(`href="https://news.dev.pr/?lang=${lang}"`);
+   expect(html).toContain(`href="https://news.dev.pr${homePath}"`);
+   expect(html).not.toMatch(/(\?|&|amp;)lang=/);
    expect(html).not.toMatch(/beacon\.min\.js|cloudflareinsights|\/api\/live|data-lighter-url|\/api\/lighter|data-cf-beacon/);
    expect(html).not.toContain(session.secret);
    expect(html.match(/© /g)).toHaveLength(1);
@@ -1540,7 +1549,7 @@ describe('confirmed alert account counts', () => {
  it('counts active and closed accounts and renders no addresses or keywords', async () => {
   const { DB, db } = database(); const env = baseEnv(DB);
   expect(await confirmedAlertAccountCounts(env)).toEqual({ active: 0, closed: 0 });
-  const empty = await renderer.fetch(new Request('https://news.dev.pr/stats?lang=en'), { items: [], translations: {}, feeds: [], alertAccounts: { active: 0, closed: 0 } }).text();
+  const empty = await renderer.fetch(new Request('https://news.dev.pr/en/stats'), { items: [], translations: {}, feeds: [], alertAccounts: { active: 0, closed: 0 } }).text();
   expect(empty).toContain('id="alert-accounts"');
   expect(empty).toContain('0 active confirmed alert accounts');
   expect(empty).toContain('Closed accounts: 0');
@@ -1549,7 +1558,7 @@ describe('confirmed alert account counts', () => {
   db.prepare("INSERT INTO alert_watchers(id,account_id,phrase,tokens,status,baseline,scan_cursor,created_at,updated_at) VALUES('w','a','secreto','secreto','active',1,1,1,1)").run();
   expect(await confirmedAlertAccountCounts(env)).toEqual({ active: 2, closed: 1 });
   const counts = await confirmedAlertAccountCounts(env);
-  const html = await renderer.fetch(new Request('https://news.dev.pr/stats?lang=en'), { items: [], translations: {}, feeds: [], alertAccounts: counts }).text();
+  const html = await renderer.fetch(new Request('https://news.dev.pr/en/stats'), { items: [], translations: {}, feeds: [], alertAccounts: counts }).text();
   expect(html).toContain('2 active confirmed alert accounts');
   expect(html).toContain('Closed accounts: 1, excluded from the active count.');
   expect(html).not.toContain('one@example.org');
@@ -1558,19 +1567,19 @@ describe('confirmed alert account counts', () => {
   expect(html).not.toContain('pending@example.org');
   expect(html).not.toContain('secreto');
   expect(html).not.toContain(OWNER_SIGNUP_EMAIL);
-  const one = await renderer.fetch(new Request('https://news.dev.pr/stats?lang=es'), { items: [], translations: {}, feeds: [], alertAccounts: { active: 1, closed: 0 } }).text();
+  const one = await renderer.fetch(new Request('https://news.dev.pr/stats'), { items: [], translations: {}, feeds: [], alertAccounts: { active: 1, closed: 0 } }).text();
   expect(one).toContain('1 cuenta de alertas confirmada activa');
   expect(one).not.toContain('one@example.org');
   expect(one).not.toContain('secreto');
-  const missing = await renderer.fetch(new Request('https://news.dev.pr/stats?lang=en'), { items: [], translations: {}, feeds: [], alertAccounts: null }).text();
+  const missing = await renderer.fetch(new Request('https://news.dev.pr/en/stats'), { items: [], translations: {}, feeds: [], alertAccounts: null }).text();
   expect(missing).toContain('The confirmed alert account count is unavailable.');
   expect(missing).not.toContain('0 active confirmed alert accounts');
-  const signup = await renderer.fetch(new Request('https://news.dev.pr/signup?lang=en'), { items: [], translations: {}, feeds: [] }).text();
+  const signup = await renderer.fetch(new Request('https://news.dev.pr/en/signup'), { items: [], translations: {}, feeds: [] }).text();
   expect(signup).toContain('confirmed alert accounts');
   expect(signup).toContain('does not include your email address');
   expect(signup).not.toContain(OWNER_SIGNUP_EMAIL);
   expect(signup).not.toContain('/digest/subscribe');
-  const about = await renderer.fetch(new Request('https://news.dev.pr/about?lang=en'), { items: [], translations: {}, feeds: [] }).text();
+  const about = await renderer.fetch(new Request('https://news.dev.pr/en/about'), { items: [], translations: {}, feeds: [] }).text();
   expect(about).toContain('not a count of people');
   expect(about).not.toContain(OWNER_SIGNUP_EMAIL);
  });

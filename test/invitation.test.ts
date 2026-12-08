@@ -35,10 +35,10 @@ it('renders all bilingual variants coherently with a lang-preserving CTA and clo
   expect(es).toContain('máximo un correo por hora'); // batched delivery, never an instant promise
  }
  expect(es.match(/>Crear mis alertas<\/a>/g)?.length).toBe(INVITE_VARIANT_COUNT);
- expect(es.match(/href="\/alerts\?lang=es"/g)?.length).toBeGreaterThanOrEqual(INVITE_VARIANT_COUNT);
+ expect(es.match(/href="\/alerts"/g)?.length).toBeGreaterThanOrEqual(INVITE_VARIANT_COUNT);
  expect(es.match(/aria-label="Cerrar"/g)?.length).toBe(INVITE_VARIANT_COUNT);
  expect(es).not.toContain('Want to know when they mention your company?');
- const en=await renderer.fetch(new Request('https://news.dev.pr/?lang=en'),data()).text();
+ const en=await renderer.fetch(new Request('https://news.dev.pr/en'),data()).text();
  for(const [i,variant] of INVITE_VARIANTS.entries()){
   expect(en).toContain(`data-variant="${i}"`);
   expect(en).toContain(variant.en.title);
@@ -46,7 +46,7 @@ it('renders all bilingual variants coherently with a lang-preserving CTA and clo
   expect(en).toContain('at most one email per hour');
  }
  expect(en.match(/>Create my alerts<\/a>/g)?.length).toBe(INVITE_VARIANT_COUNT);
- expect(en.match(/href="\/alerts\?lang=en"/g)?.length).toBeGreaterThanOrEqual(INVITE_VARIANT_COUNT);
+ expect(en.match(/href="\/en\/alerts"/g)?.length).toBeGreaterThanOrEqual(INVITE_VARIANT_COUNT);
  expect(en.match(/aria-label="Close"/g)?.length).toBe(INVITE_VARIANT_COUNT);
  expect(en).not.toContain('¿Quieres saber cuándo mencionan tu empresa?');
 });
@@ -56,17 +56,17 @@ it('offers the invitation only on public reading routes; utility, signup, alerts
  const archiveData=data({archive:{rows:[{id:1,url:'https://example.org/a',captured_at:Date.now(),image_url:'',object_key:null,error:null,attempts:null}],next:null,date:''}});
  const hallData=data({hall:[],totals:{clicks:0,startedAt:0}});
  const on=async(path:string,live:LiveData=data())=>(await renderer.fetch(new Request('https://news.dev.pr'+path),live)).text();
- for(const [path,live] of [['/',data()],['/s/negocios',data()],['/search?q=luma',data()],['/story?id=1',storyData],['/archive',archiveData]] as [string,LiveData][])
+ for(const [path,live] of [['/',data()],['/en',data()],['/s/negocios',data()],['/en/s/negocios',data()],['/search?q=luma',data()],['/en/search?q=luma',data()],['/story/1',storyData],['/archive',archiveData],['/en/archive',archiveData]] as [string,LiveData][])
   expect(await on(path,live)).toContain('id="alert-invite"');
  const env={DB:alertsDatabase()} as unknown as AlertEnv;
- const off=await Promise.all(['/signup','/stats','/comparar','/fuentes','/about','/hall','/s/no-existe'].map(async p=>[p,await on(p,p==='/hall'?hallData:data())] as [string,string]));
+ const off=await Promise.all(['/signup','/en/signup','/stats','/en/stats','/comparar','/en/comparar','/fuentes','/en/fuentes','/about','/en/about','/hall','/en/hall','/s/no-existe'].map(async p=>[p,await on(p,p.endsWith('/hall')?hallData:data())] as [string,string]));
  for(const [path,html] of off){expect(html).not.toContain('id="alert-invite"');expect(html).not.toContain(invitationScript.slice(0,60));}
  // The private /alerts shell never carries the public invitation.
- const signin=await (await alertsRoute(new Request('https://news.dev.pr/alerts?lang=es'),env))!.text();
+ const signin=await (await alertsRoute(new Request('https://news.dev.pr/alerts'),env))!.text();
  expect(signin).not.toContain('id="alert-invite"');
  const confirmMiss=await (await alertsRoute(new Request('https://news.dev.pr/alerts/confirm?token=zz'),env))!.text();
  expect(confirmMiss).not.toContain('id="alert-invite"');
- for(const p of ['/alerts','/alerts/confirm','/alerts/watcher','/signup','/stats','/comparar','/fuentes','/about','/hall','/internal/refresh','/api/live','/feed','/sitemap.xml','/click?url=x'])
+ for(const p of ['/alerts','/en/alerts','/alerts/confirm','/alerts/watcher','/signup','/en/signup','/stats','/en/stats','/comparar','/fuentes','/about','/hall','/internal/refresh','/api/live','/feed','/sitemap.xml','/click?url=x'])
   expect(inviteEligible(p)).toBe(false);
 });
 
@@ -213,7 +213,7 @@ it('keeps dismissal and rotation across edition switches: the record has no lang
  expect(shown(nextDay.dom)).toBe(1); // and so does the rotation
  // Both editions embed the identical edition-independent script and key.
  const esHtml=await renderer.fetch(new Request('https://news.dev.pr/'),data()).text();
- const enHtml=await renderer.fetch(new Request('https://news.dev.pr/?lang=en'),data()).text();
+ const enHtml=await renderer.fetch(new Request('https://news.dev.pr/en'),data()).text();
  expect(esHtml).toContain(invitationScript);
  expect(enHtml).toContain(invitationScript);
  expect(esHtml).toContain(`store.getItem('${INVITE_KEY}')`);
@@ -345,7 +345,7 @@ it('validates anonymous events and distinguishes absent migration from zero',asy
  for(const invalid of [{...event,variant:5},{...event,email:'x'}, {...event,event:'visit'}])expect((await invitationEventRoute(req(invalid),{DB}))?.status).toBe(400);
  expect((await invitationEventRoute(req(event),{DB}))?.status).toBe(204);
  expect(await invitationCounts({DB})).toMatchObject({shown:1,clicked:0});
- const html=await renderer.fetch(new Request('https://news.dev.pr/stats?lang=en'),data({invitationStats:await invitationCounts({DB})})).text();
+ const html=await renderer.fetch(new Request('https://news.dev.pr/en/stats'),data({invitationStats:await invitationCounts({DB})})).text();
  expect(html).toContain('1 shown');expect(html).toContain('Events, not unique users');
 });
 

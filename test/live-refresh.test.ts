@@ -43,11 +43,11 @@ async function seededEnv(){
 
 it('/api/live agrees with the rendered stats page: payload counts and the stats queue share one truth (reproduces the stale-banner contradiction class)',async()=>{
  const {env}=await seededEnv();
- const stats=await worker.fetch(new Request('https://example.com/stats?lang=en'),env);
+ const stats=await worker.fetch(new Request('https://example.com/en/stats'),env);
  expect(stats.headers.get('Cache-Control')).toBe('public, max-age=60'); // HTML never invites hour-long browser caching
  const html=await stats.text();
  const queue=Number(html.match(/Translation queue: (\d+)/)![1]);
- const live=await worker.fetch(new Request('https://example.com/api/live?lang=en'),env);
+ const live=await worker.fetch(new Request('https://example.com/api/live'),env);
  expect(live.headers.get('Cache-Control')).toBe('no-store'); // freshness source is never cacheable
  const payload:any=await live.json();
  expect(payload.pending).toBe(queue);
@@ -61,22 +61,22 @@ it('/api/live agrees with the rendered stats page: payload counts and the stats 
 
 it('no public page carries the technical banner; the live hook still refreshes the stats page and stays null-safe without it',async()=>{
  const {env}=await seededEnv();
- const stats=await (await worker.fetch(new Request('https://example.com/stats?lang=en'),env)).text();
+ const stats=await (await worker.fetch(new Request('https://example.com/en/stats'),env)).text();
  expect(stats).not.toContain('<div class="notice"');
  expect(stats).toContain('data-live="queue"');
  expect(stats).toContain('data-live="detail"');
- expect(stats).toContain("fetch('/api/live?lang='+lang,{cache:'reload'})");
+ expect(stats).toContain("fetch('/api/live',{cache:'reload'})");
  // No public page carries the feed-check/translation-pending banner, with or without live data.
- for(const path of ['/?lang=en','/s/politica?lang=en','/search?lang=en','/about?lang=en','/fuentes?lang=en','/signup?lang=en','/archive?lang=en'])
+ for(const path of ['/en','/en/s/politica','/en/search','/en/about','/en/fuentes','/en/signup','/en/archive'])
   expect(await (await worker.fetch(new Request('https://example.com'+path),env)).text(),path).not.toContain('<div class="notice"');
  expect(await (await worker.fetch(new Request('https://example.com/'),env)).text()).not.toContain('<div class="notice"');
 });
 
 it('the same single number holds on the Spanish stats page: payload matches the rendered queue',async()=>{
  const {env}=await seededEnv();
- const html=await (await worker.fetch(new Request('https://example.com/stats?lang=es'),env)).text();
+ const html=await (await worker.fetch(new Request('https://example.com/stats'),env)).text();
  const queue=Number(html.match(/Cola de traducción: (\d+)/)![1]);
- const payload:any=await (await worker.fetch(new Request('https://example.com/api/live?lang=es'),env)).json();
+ const payload:any=await (await worker.fetch(new Request('https://example.com/api/live'),env)).json();
  expect(payload.pending).toBe(queue);
  expect(payload.notice.es).toContain('Última consulta exitosa:');
  expect(payload.notice.es).not.toContain('posts are awaiting');
@@ -89,9 +89,9 @@ it('when the queue drains, the payload goes to zero and the wording drops the aw
  await DB.prepare('INSERT INTO articles(url,source,payload,translation,translation_attempt,first_seen,updated_at,published_at) VALUES(?,?,?,?,0,?,?,?)')
   .bind(item.url,item.source,JSON.stringify(item),JSON.stringify(entry),now,now,item.time).run();
  const env:{DB:D1Database}={DB};
- const html=await (await worker.fetch(new Request('https://example.com/stats?lang=en'),env as unknown as Env)).text();
+ const html=await (await worker.fetch(new Request('https://example.com/en/stats'),env as unknown as Env)).text();
  expect(html).not.toContain('<span data-live="detail">'); // fresh render omits the breakdown at zero
- const payload:any=await (await worker.fetch(new Request('https://example.com/api/live?lang=en'),env as unknown as Env)).json();
+ const payload:any=await (await worker.fetch(new Request('https://example.com/api/live'),env as unknown as Env)).json();
  expect(payload.pending).toBe(0);
  expect(payload.notice.en).not.toContain('posts are awaiting'); // so the refresh swap cannot leave a stale count behind
 });

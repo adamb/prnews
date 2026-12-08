@@ -164,7 +164,7 @@ describe('front page markup', () => {
   expect(home).toContain(encodeURIComponent(b.url));
   const ea = story({ source: 'sjds', title: 'Two arrested during raid at Ponce public housing complex', time: now - 10 * MIN });
   const eb = story({ source: 'nimb', title: 'Two arrested during raid at Ponce public housing complex', time: now - 40 * MIN });
-  const en = mainOf(await render('/?lang=en', [ea, eb]));
+  const en = mainOf(await render('/en', [ea, eb]));
   expect(en).toContain('Also in');
   const section = mainOf(await render('/s/politica', [a, b]));
   expect(section.split('>' + a.title + '</a>').length - 1).toBe(2);
@@ -197,13 +197,13 @@ describe('front page markup', () => {
  it('lays an imageless section lead out as text, and keeps a real lead photo', async () => {
   const bare = story({ source: 'sjds', title: 'Nasdaq futures rise without a photo', section: 'negocios' });
   const photo = story({ source: 'sjds', title: 'A different business story with a photograph', section: 'negocios', image: 'https://img.example/real.jpg' });
-  const imageless = await render('/s/negocios?lang=en', [bare, photo]);
+  const imageless = await render('/en/s/negocios', [bare, photo]);
   const lead = imageless.slice(imageless.indexOf('<article'), imageless.indexOf('</article>'));
   expect(lead).toContain('class="card lead noimg"');
   expect(lead).toContain('<b>SJDS</b>');
   expect(lead).not.toContain('<img');
   expect(imageless).toContain('src="https://img.example/real.jpg"');
-  const pictured = await render('/s/negocios?lang=en', [photo, bare]);
+  const pictured = await render('/en/s/negocios', [photo, bare]);
   expect(pictured).toContain('class="card lead"');
   expect(pictured).not.toContain('class="card lead noimg"');
   expect(pictured).toContain('src="https://img.example/real.jpg"');
@@ -246,7 +246,7 @@ describe('front page markup', () => {
   expect(ticker).toContain('aria-hidden="true"'); // the looping copy is hidden from assistive tech
   expect(ticker).toContain('aria-label="Pausar el desplazamiento"');
   expect(await render('/s/politica', [newest])).not.toContain('class="ticker"');
-  expect(await render('/?lang=en', [{ ...newest, source: 'sjds' }])).toContain('>Latest<');
+  expect(await render('/en', [{ ...newest, source: 'sjds' }])).toContain('>Latest<');
  });
  it('uses relative timestamps with an absolute tooltip, and keeps "Visto" for observed times', async () => {
   const seen = story({ title: 'Observada', observed: true, time: now - 3 * 3600000 });
@@ -265,15 +265,15 @@ describe('front page markup', () => {
   expect(html).not.toContain('"onload="alert(3)');
  });
  it('keeps the source filter, section links and language toggle on the redesigned page', async () => {
-  const html = await render('/?lang=en&source=endi', [story({ source: 'endi', title: 'Filtered story here' })]);
+  const html = await render('/en?source=endi', [story({ source: 'endi', title: 'Filtered story here' })]);
   expect(html).toContain('<option value="endi" selected>');
-  expect(html).toContain('href="/s/politica?lang=en&amp;source=endi"');
+  expect(html).toContain('href="/en/s/politica?source=endi"');
   expect(html).toContain('>Español</a>');
   expect(html).toContain('A look at Puerto Rico');
   expect(html).toContain('>Apply</button>');
   const chip = mainOf(html).slice(mainOf(html).indexOf('class="source-chip"'));
   expect(chip).toContain('Showing only: <strong>El Nuevo Día</strong>');
-  expect(chip).toContain('href="/?lang=en">Clear filter</a>');
+  expect(chip).toContain('href="/en">Clear filter</a>');
   // An untranslated Spanish source has nothing to show on the English edition.
   expect(html).toContain('No stories to show with these filters.');
   expect(mainOf(html)).not.toContain('Filtered story here');
@@ -281,24 +281,24 @@ describe('front page markup', () => {
  it('limits the homepage, ticker and rail to the selected source', async () => {
   const kept = story({ source: 'sjds', title: 'Daily Star dispatch', time: now - MIN });
   const other = story({ source: 'metro', title: 'Otra redacción', time: now - 2 * MIN });
-  const html = await render('/?source=sjds&lang=en', [kept, other], { trending: [{ item: other, clicks: 8 }, { item: kept, clicks: 3 }] });
+  const html = await render('/en?source=sjds', [kept, other], { trending: [{ item: other, clicks: 8 }, { item: kept, clicks: 3 }] });
   const main = mainOf(html);
   expect(main).toContain('Daily Star dispatch');
   expect(main).not.toContain('Otra redacción');
   expect(html).not.toContain('Otra redacción');
-  expect(main).toContain('<span class="src"><a href="/?source=sjds&amp;lang=en">San Juan Daily Star</a></span>');
+  expect(main).toContain('<span class="src"><a href="/en?source=sjds">San Juan Daily Star</a></span>');
   expect(main).toContain('class="rail"');
   expect(main).toContain(`/click?url=${encodeURIComponent(kept.url)}`);
   const srcHrefs = [...main.matchAll(/<span class="src"><a href="([^"]+)">/g)].map(match => match[1]);
-  expect(srcHrefs.every(href => href === '/?source=sjds&amp;lang=en')).toBe(true);
+  expect(srcHrefs.every(href => href === '/en?source=sjds')).toBe(true);
   const ticker = html.slice(html.indexOf('class="ticker"'), html.indexOf('<main'));
   expect(ticker).toContain('Daily Star dispatch');
   expect(ticker).not.toContain('/?source=');
  });
  it('keeps alerts one tap away on phones through the sections sheet', async () => {
-  const html = await render('/?lang=en', []);
+  const html = await render('/en', []);
   const sheet = html.slice(html.indexOf('<details class="more-nav">'), html.indexOf('</details>'));
-  expect(sheet).toContain('class="alerts-sheet" href="/alerts?lang=en">My alerts</a>');
+  expect(sheet).toContain('class="alerts-sheet" href="/en/alerts">My alerts</a>');
  });
  it('tells people when there is nothing to show instead of an empty page', async () => {
   expect(await render('/', [])).toContain('No hay noticias para mostrar');

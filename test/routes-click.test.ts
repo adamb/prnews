@@ -47,7 +47,7 @@ it('serves the hall of fame through the worker with totals and honest empty stat
   seed(sql, aged);
   for (let c = 0; c < 3; c++) await worker.fetch(new Request(`https://news.dev.pr/click?url=${encodeURIComponent(aged.url)}`), env);
   sql.prepare('DELETE FROM articles WHERE url=?').run(aged.url);
-  const full = await worker.fetch(new Request('https://news.dev.pr/hall?lang=en'), env).then(r => r.text());
+  const full = await worker.fetch(new Request('https://news.dev.pr/en/hall'), env).then(r => r.text());
   expect(full).toContain('Titular viejo');
   expect(full).toContain('/click?url='+encodeURIComponent('https://example.com/vieja/'));
   expect(full).toContain('3 clicks · published more than 14 days ago');

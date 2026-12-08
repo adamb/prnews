@@ -113,7 +113,7 @@ const view=(over:Partial<LighterView>={}):LighterView=>({
 
 it('renders localized ledger, cache state, and story links without the old call budget',async()=>{
  for (const lang of ['es','en'] as const) {
-  const html=await renderer.fetch(new Request('https://news.dev.pr/stats?lang='+lang),{items:[],translations:{},feeds:[],lighterView:view()}).text();
+  const html=await renderer.fetch(new Request(lang==='en'?'https://news.dev.pr/en/stats':'https://news.dev.pr/stats'),{items:[],translations:{},feeds:[],lighterView:view()}).text();
   expect(html).toContain('id="lighter-stats"');
   expect(html).toContain('max-width:390px');
   expect(html).toContain('--bg:#0e1311');
@@ -135,7 +135,7 @@ it('renders localized ledger, cache state, and story links without the old call 
    expect(lighter).toContain('demoras &amp; trámites');
    expect(lighter).toContain('Versión más ligera generada por IA');
    expect(lighter).toContain('href="/click?url='+encodeURIComponent('https://example.com/ready')+'"');
-   expect(lighter).toContain('href="/story?id=7&amp;lang=es"');
+   expect(lighter).toContain('href="/story/7"');
    expect(lighter).toContain('Listas para mostrar, texto válido del titular y extracto actuales: español 1 · inglés 0.');
   } else {
    expect(lighter).toContain('Eligible pending: Spanish 2 · English 1');
@@ -146,7 +146,7 @@ it('renders localized ledger, cache state, and story links without the old call 
 });
 
 it('does not print ledger or ready counts when the reads fail',async()=>{
- const html=await renderer.fetch(new Request('https://news.dev.pr/stats?lang=en'),{items:[],translations:{},feeds:[],totals:{clicks:9,startedAt:Date.parse('2026-11-01T00:00:00Z')}}).text();
+ const html=await renderer.fetch(new Request('https://news.dev.pr/en/stats'),{items:[],translations:{},feeds:[],totals:{clicks:9,startedAt:Date.parse('2026-11-01T00:00:00Z')}}).text();
  const lighter=html.slice(html.indexOf('id="lighter-stats"'),html.indexOf('id="clics"'));
  expect(lighter).toContain('does not substitute zeros');
  expect(lighter).not.toContain('Button requests:');
@@ -155,7 +155,7 @@ it('does not print ledger or ready counts when the reads fail',async()=>{
  expect(lighter).toContain('Failure categories are unavailable');
  expect(lighter).toContain('last success time are unavailable');
  expect(html).toContain('9 lifetime outbound clicks');
- const started=await renderer.fetch(new Request('https://news.dev.pr/stats?lang=es'),{items:[],translations:{},feeds:[],lighterView:view({ledger:{available:true,rows:{}},queue:{available:false},ready:{available:false}})}).text();
+ const started=await renderer.fetch(new Request('https://news.dev.pr/stats'),{items:[],translations:{},feeds:[],lighterView:view({ledger:{available:true,rows:{}},queue:{available:false},ready:{available:false}})}).text();
  const section=started.slice(started.indexOf('id="lighter-stats"'),started.indexOf('id="clics"'));
  expect(section).toContain('El conteo no ha empezado');
  expect(section).not.toContain('Solicitudes del botón:');
@@ -165,7 +165,7 @@ it('does not print ledger or ready counts when the reads fail',async()=>{
 
 it('shows a recorded zero with its start date and leaves a missing edition unavailable',async()=>{
  const startedAt=Date.parse('2026-11-17T13:00:00Z');
- const html=await renderer.fetch(new Request('https://news.dev.pr/stats?lang=en'),{items:[],translations:{},feeds:[],lighterView:view({
+ const html=await renderer.fetch(new Request('https://news.dev.pr/en/stats'),{items:[],translations:{},feeds:[],lighterView:view({
   ledger:{available:true,rows:{all:{startedAt,interactions:0,cacheHits:0,attempts:0,generations:0,failures:0},es:{startedAt,interactions:2,cacheHits:2,attempts:4,generations:2,failures:1}}},
  })}).text();
  const lighter=html.slice(html.indexOf('id="lighter-stats"'),html.indexOf('id="clics"'));
@@ -189,19 +189,20 @@ it('serves /stats counts from D1 without mixing them into outbound clicks',async
  await DB.prepare('INSERT INTO lighter_stats VALUES(?,?,?,?,?,?,?)').bind('es',started,3,1,2,1,1).run();
  await DB.prepare('INSERT INTO lighter_stats VALUES(?,?,?,?,?,?,?)').bind('en',started,2,1,1,1,0).run();
  const env={DB} as unknown as Env;
- const es=await (await worker.fetch(new Request('https://news.dev.pr/stats?lang=es'),env)).text();
- const en=await (await worker.fetch(new Request('https://news.dev.pr/stats?lang=en'),env)).text();
+ const es=await (await worker.fetch(new Request('https://news.dev.pr/stats'),env)).text();
+ const en=await (await worker.fetch(new Request('https://news.dev.pr/en/stats'),env)).text();
  expect(es).toContain('Solicitudes del botón: 5');
  expect(es).toContain('Solicitudes del botón: 3');
  expect(en).toContain('Button requests: 2');
  expect(en).toContain('Failures: 0');
- expect(es).toContain('/story?id=7');
+ expect(es).toContain('href="/story/7"');
+ expect(en).toContain('href="/en/story/7"');
  expect(es).toContain('/click?url='+encodeURIComponent(item.url));
  expect(es).toContain('Listas para mostrar, texto válido del titular y extracto actuales: español 1 · inglés 1.');
  expect(en).toContain(takeEn);
  expect(es).not.toContain('lifetime outbound');
  const bare=database('CREATE TABLE IF NOT EXISTS story_ids (id INTEGER PRIMARY KEY AUTOINCREMENT, url TEXT NOT NULL UNIQUE);',['migrations/0001_live.sql']);
- const failed=await (await worker.fetch(new Request('https://news.dev.pr/stats?lang=en'),{DB:bare} as unknown as Env)).text();
+ const failed=await (await worker.fetch(new Request('https://news.dev.pr/en/stats'),{DB:bare} as unknown as Env)).text();
  const section=failed.slice(failed.indexOf('id="lighter-stats"'),failed.indexOf('id="clics"'));
  expect(section).toContain('does not substitute zeros');
  expect(section).not.toContain('Button requests:');

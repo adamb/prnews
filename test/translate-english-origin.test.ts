@@ -83,7 +83,7 @@ describe('Spanish edition renders cached translations for English originals; Eng
   [telecom.url]: spanishEntry(telecom, 'Puerto Rico revisa las reglas de telecomunicaciones para la nueva construcción', 'La regulatoria abrió una ventana de opiniones.'),
  };
  it('shows Spanish headlines on the Spanish homepage without any English headline or excerpt — ticker included', async () => {
-  const es = await renderer.fetch(new Request('https://example.com/?lang=es'), { items: [item, telecom], translations: cache, feeds: [] } as never).text();
+  const es = await renderer.fetch(new Request('https://example.com/'), { items: [item, telecom], translations: cache, feeds: [] } as never).text();
   expect(es).toContain('El club atlético Palmas y UBS buscan un fallo consentido de 46,4 millones');
   expect(es).toContain('Puerto Rico revisa las reglas de telecomunicaciones para la nueva construcción');
   expect(es).toContain('<p class="excerpt" lang="es">La regulatoria abrió una ventana de opiniones.</p>');
@@ -95,13 +95,13 @@ describe('Spanish edition renders cached translations for English originals; Eng
   expect(es).not.toContain('The regulator opened a comment window');
  });
  it('never fabricates an excerpt for the title-only item', async () => {
-  const es = await renderer.fetch(new Request('https://example.com/?lang=es'), { items: [item], translations: cache, feeds: [] } as never).text();
+  const es = await renderer.fetch(new Request('https://example.com/'), { items: [item], translations: cache, feeds: [] } as never).text();
   expect(es).toContain('El club atlético Palmas y UBS buscan un fallo consentido de 46,4 millones');
   expect(es).not.toContain('<p class="excerpt"');   // an empty original renders with no excerpt at all
   expect(es).not.toContain('Resumen fiel');          // nothing invented, stored or displayed
  });
  it('keeps the English edition exactly on the originals', async () => {
-  const en = await renderer.fetch(new Request('https://example.com/?lang=en'), { items: [item, telecom], translations: cache, feeds: [] } as never).text();
+  const en = await renderer.fetch(new Request('https://example.com/en'), { items: [item, telecom], translations: cache, feeds: [] } as never).text();
   expect(en).toContain(currentItem(item).title);          // English original, with the slug correction
   expect(en).toContain('reviews telecom rules for new construction');
   expect(en).not.toContain('El club atlético Palmas');

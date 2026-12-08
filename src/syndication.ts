@@ -1,12 +1,13 @@
 import {quarantined} from './quarantine';
 import { sources } from './sources';
 import type { Item } from './parse';
-import type { Translation } from './i18n';
+import type { Language, Translation } from './i18n';
+import { currentItem } from './current-item';
 import { alternateLinks, BILINGUAL_PATHS, englishStoryAvailable, pagePair, PUBLIC_ORIGIN, storyPair } from './seo';
 
 /**
  * Syndication: RSS 2.0, a sitemap of *own* story permalinks, and the
- * /story?id= lookup helper the root route layer can render pages from.
+ * /story/<id> lookup helper the root route layer can render pages from.
  * Tables come from migrations/0003_search_clicks.sql.
  */
 export interface SyndicationEnv { DB: D1Database }
@@ -67,17 +68,19 @@ export async function sitemapRoute(request: Request, env: SyndicationEnv, now: n
     const links = alternateLinks(pair.es, pair.en, xmlEscape, 'xml');
     return [pair.es, pair.en].map(loc => `<url><loc>${xmlEscape(loc)}</loc>${links}</url>`);
   }).join('');
-  const storyEntries = rows.results.map(row => {
+  const storyEntries = rows.results.flatMap(row => {
     const pair = storyPair(row.id);
     let item: Item | null = null;
     let translation: Translation | null = null;
-    try { item = JSON.parse(row.payload) as Item; } catch { item = null; }
+    try { item = currentItem(JSON.parse(row.payload) as Item); } catch { item = null; }
+    // The story page 404s without a current item, so never list a URL that would.
+    if (!item) return [];
     if (row.translation) { try { translation = JSON.parse(row.translation) as Translation; } catch { translation = null; } }
-    const en = item && englishStoryAvailable(item, translation) ? pair.en : null;
+    const en = englishStoryAvailable(item, translation) ? pair.en : null;
     const links = alternateLinks(pair.es, en, xmlEscape, 'xml');
     const lastmod = `<lastmod>${new Date(row.published_at).toISOString().slice(0, 10)}</lastmod>`;
     const spanish = `<url><loc>${xmlEscape(pair.es)}</loc>${lastmod}${links}</url>`;
-    return en ? spanish + `<url><loc>${xmlEscape(en)}</loc>${lastmod}${links}</url>` : spanish;
+    return [en ? spanish + `<url><loc>${xmlEscape(en)}</loc>${lastmod}${links}</url>` : spanish];
   }).join('');
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${staticEntries}${storyEntries}</urlset>`;
   return respondXml(request, body, xmlHeaders('application/xml'));
@@ -91,14 +94,14 @@ function respondXml(request: Request, body: string, headers: Record<string, stri
   return new Response(request.method === 'HEAD' ? null : body, { status: 200, headers });
 }
 
-/** Builds a stable on-site permalink for a story_ids id. */
-export const storyPermalink = (origin: string, id: number | string): string =>
-  `${origin.replace(/\/+$/, '')}/${STORY_PATH}?id=${encodeURIComponent(String(id))}`;
+/** Builds a stable on-site permalink for a story_ids id: /story/<id>, or /en/story/<id> for English. */
+export const storyPermalink = (origin: string, id: number | string, lang: Language = 'es'): string =>
+  `${origin.replace(/\/+$/, '')}${lang === 'en' ? '/en' : ''}/${STORY_PATH}/${encodeURIComponent(String(id))}`;
 
 export interface StoryResult { item: Item; translation: Translation | null; publishedAt: number; from: 'articles' | 'archive' }
 
 /**
- * Resolves /story?id=<n> to renderable content. Prefer articles (current
+ * Resolves /story/<n> to renderable content. Prefer articles (current
  * 14-day window); otherwise fall back to the latest archived revision so the
  * permalink keeps working after the article rotates out. Unknown or invalid
  * ids return null. The stored `translation` may be stale — renderers should

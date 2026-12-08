@@ -73,12 +73,13 @@ it('serves the snapshot, sections, attribution and 404s', async () => {
 });
 
 it('keeps the selected language across navigation and pagination', async () => {
- const english = await worker.fetch(new Request('https://example.com/s/mundo?page=2&lang=en')).text();
+ const english = await worker.fetch(new Request('https://example.com/en/s/mundo?page=2')).text();
  expect(english).toContain('<html lang="en">');
  expect(english).toContain('United States & World');
- expect(english).toContain('/s/mundo?page=2&amp;lang=es');
- expect(english).toContain('/s/mundo?page=1&amp;lang=en');
- expect(english).toContain('/about?lang=en');
+ expect(english).toContain('href="/s/mundo?page=2"');
+ expect(english).toContain('href="/en/s/mundo"');
+ expect(english).not.toContain('page=1');
+ expect(english).toContain('href="/en/about"');
  expect(english).toContain('Translated · Original in Spanish'); // translation disclosure lives on the item label
  expect(english).not.toContain('class="notice"');
  const spanish = await worker.fetch(new Request('https://example.com/?lang=invalid')).text();
@@ -87,18 +88,18 @@ it('keeps the selected language across navigation and pagination', async () => {
 });
 
 it('localizes supporting pages, errors, and HEAD responses', async () => {
- for (const [path, phrase] of [['/fuentes', 'Journalism from the island'], ['/about', 'A window into Puerto Rico news'], ['/missing', 'Page not found']]) {
-  const response = worker.fetch(new Request('https://example.com' + path + '?lang=en'));
+ for (const [path, phrase] of [['/en/fuentes', 'Journalism from the island'], ['/en/about', 'A window into Puerto Rico news'], ['/en/missing', 'Page not found']]) {
+  const response = worker.fetch(new Request('https://example.com' + path));
   expect(response.headers.get('content-language')).toBe('en');
   expect(await response.text()).toContain(phrase);
  }
- const head = worker.fetch(new Request('https://example.com/s/invalid?lang=en', {method:'HEAD'}));
+ const head = worker.fetch(new Request('https://example.com/en/s/invalid', {method:'HEAD'}));
  expect(head.status).toBe(404);
  expect(await head.text()).toBe('');
 });
 it('links every source and blocked outlet to its verified publisher site, in both editions', async () => {
- for (const [lang, label] of [['es', 'Visitar sitio web'], ['en', 'Visit website']] as const) {
-  const html = await worker.fetch(new Request(`https://example.com/fuentes?lang=${lang}`)).text();
+ for (const [path, label] of [['/fuentes', 'Visitar sitio web'], ['/en/fuentes', 'Visit website']] as const) {
+  const html = await worker.fetch(new Request(`https://example.com${path}`)).text();
   for (const s of sources.filter(s=>!quarantined(s.homepage))) expect(html).toContain(`<a href="${s.homepage}" target="_blank" rel="noopener noreferrer">`);
   for (const s of unavailableSources.filter(s=>!quarantined(s.homepage))) expect(html).toContain(`<a href="${s.homepage}" target="_blank" rel="noopener noreferrer">`);
   expect(html).toContain(label);

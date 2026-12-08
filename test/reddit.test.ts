@@ -22,8 +22,8 @@ it('normalizes archive links to the same Reddit URLs and rejects removed, wrong-
 it('renders one discussion on its Reddit and topic pages with its community label',async()=>{
  const [item]=parseArctic(JSON.stringify({data:[post]}),now);
  const live={items:[item] as Item[],translations:{[item.url]:{originalTitle:item.title,originalSummary:item.summary,title:item.title,summary:'A community discussion about election plans.'}},feeds:[]};
- for(const path of ['/s/politica','/s/comunidad']) {
-  const html=await renderer.fetch(new Request('https://news.dev.pr'+path+'?lang=en'),live).text();
+ for(const path of ['/en/s/politica','/en/s/comunidad']) {
+  const html=await renderer.fetch(new Request('https://news.dev.pr'+path),live).text();
   expect(html).toContain(post.title);expect(html).toContain('Community discussion · Translated');
  }
  const unrelated=await renderer.fetch(new Request('https://news.dev.pr/s/deportes'),live).text();
@@ -32,8 +32,8 @@ it('renders one discussion on its Reddit and topic pages with its community labe
 it('shows saved summaries on compact Reddit cards in both languages',async()=>{
  const [item]=parseArctic(JSON.stringify({data:[{...post,selftext:'A discussion of the upcoming election and its candidates.'}]}),now);
  const live={items:[item],translations:{[item.url]:{originalTitle:item.title,originalSummary:item.summary,title:'Governor announces election plans',summary:'A discussion of the governor’s election plans.',spanishSummary:'Una conversación sobre los planes electorales del gobernador.'}},feeds:[]};
- const en=await renderer.fetch(new Request('https://news.dev.pr/?lang=en'),live).text();
- const es=await renderer.fetch(new Request('https://news.dev.pr/?lang=es'),live).text();
+ const en=await renderer.fetch(new Request('https://news.dev.pr/en'),live).text();
+ const es=await renderer.fetch(new Request('https://news.dev.pr/'),live).text();
  expect(en).toContain('class="reddit-summary"');expect(en).toContain('A discussion of the governor’s election plans.');
  expect(es).toContain('Una conversación sobre los planes electorales del gobernador.');
 });

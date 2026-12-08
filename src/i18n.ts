@@ -74,10 +74,27 @@ export function needsSpanishTranslation(item: Item, translations: Record<string,
  if (!isEnglishItem(item)) return false;
  return !validSpanishTranslation(item, translations[item.url] ?? saved[item.url]);
 }
-export function localUrl(path: string, lang: Language) {
- const url = new URL(path, 'https://local.invalid');
- url.searchParams.set('lang', lang);
- return url.pathname + url.search;
+/** Path-based locales: Spanish is the default and owns the bare paths; English lives under /en.
+ * Returns the edition and the path with any /en prefix removed ('/en' -> '/'). */
+export function parseLocalePath(pathname: string): { lang: Language; path: string } {
+  if (pathname === '/en') return { lang: 'en', path: '/' };
+  if (pathname.startsWith('/en/')) return { lang: 'en', path: pathname.slice(3) };
+  return { lang: 'es', path: pathname };
+}
+/** The numeric story id of a locale-stripped /story/<id> path, else null. */
+export function storyIdFromPath(path: string): string | null {
+  return /^\/story\/([1-9]\d{0,8})$/.exec(path)?.[1] ?? null;
+}
+/** Edition-specific URL for a site path: Spanish is unprefixed, English is /en/... . Any legacy
+ * ?lang param and existing /en prefix are dropped; other query params and the hash are kept. */
+export function localUrl(raw: string, lang: Language): string {
+  const url = new URL(raw, 'https://local.invalid');
+  url.searchParams.delete('lang');
+  let basePath = parseLocalePath(url.pathname).path.replace(/^\/+/, '/');
+  if (basePath.length > 1) basePath = basePath.replace(/\/+$/, '') || '/';
+  const pathname = lang === 'en' ? (basePath === '/' ? '/en' : '/en' + basePath) : basePath;
+  const search = url.searchParams.toString();
+  return `${pathname}${search ? '?' + search : ''}${url.hash}`;
 }
 export const englishSections: Record<string, string> = {
   comunidad: 'Reddit', politica: 'Government & Politics', negocios: 'Business & Technology', policiales: 'Safety & Justice',

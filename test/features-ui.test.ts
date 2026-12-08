@@ -4,22 +4,22 @@ import {digestRoute} from '../src/digest-http';
 import {sources} from '../src/sources';
 import type {Item} from '../src/parse';
 const item=(source:string,title:string):Item=>({url:`https://example.org/${source}`,source,title,summary:'This is the supplied excerpt.',image:'',time:Date.now(),observed:false,section:'negocios',reason:'manual-import'});
-it('filters sources, serves English-readable items only with ?lang=en, and never renders the retired English-only checkbox',async()=>{
+it('filters sources, serves English-readable items only under /en, and never renders the retired English-only checkbox',async()=>{
  const es=item('noticel','Spanish headline'),en=item('nimb','English headline');
  const cache={[es.url]:{originalTitle:es.title,originalSummary:es.summary,title:'Translated headline',summary:es.summary}};
  const data={items:[es,en],translations:cache,feeds:[]};
- const english=await renderer.fetch(new Request('https://news.dev.pr/s/negocios?source=nimb&lang=en'),data).text();
+ const english=await renderer.fetch(new Request('https://news.dev.pr/en/s/negocios?source=nimb'),data).text();
  expect(english).toContain('English headline');expect(english).not.toContain('Spanish headline');
  expect(english).toContain('name="source"');expect(english).toContain('role="search"');
  expect(english).not.toContain('name="english"');expect(english).not.toContain('Solo en inglés');
  expect(english).not.toContain('English only');
  // Language (not a filter flag) decides the rendered edition: English shows the valid translation.
- const englishHome=await renderer.fetch(new Request('https://news.dev.pr/?lang=en'),data).text();
+ const englishHome=await renderer.fetch(new Request('https://news.dev.pr/en'),data).text();
  expect(englishHome).toContain('Translated headline');expect(englishHome).not.toContain('>Spanish headline<');
- const spanish=await renderer.fetch(new Request('https://news.dev.pr/?lang=es'),data).text();
+ const spanish=await renderer.fetch(new Request('https://news.dev.pr/'),data).text();
  expect(spanish).toContain('Spanish headline');expect(spanish).toContain('English headline'); // the Spanish edition is not filtered
  expect(spanish).not.toContain('name="english"');expect(spanish).not.toContain('Solo en inglés');
- const untranslated=await renderer.fetch(new Request('https://news.dev.pr/?lang=en'),{items:[es],translations:{},feeds:[]}).text();
+ const untranslated=await renderer.fetch(new Request('https://news.dev.pr/en'),{items:[es],translations:{},feeds:[]}).text();
  expect(untranslated).not.toContain('>Spanish headline<');
 });
 it('never renders raw feed errors and includes contact and alerts entry points',async()=>{
@@ -40,17 +40,17 @@ it('returns unavailable without sending mail and keeps token pages private',asyn
 it('shows keyword alerts with a truthful paused state when verification is missing',async()=>{
  const off=await renderer.fetch(new Request('https://news.dev.pr/signup'),{items:[],translations:{},feeds:[],alerts:{available:false}}).text();
  expect(off).toContain('Alertas por palabra clave');
- expect(off).not.toContain('action="/alerts/signup?lang=es"');
+ expect(off).not.toContain('action="/alerts/signup"');
  expect(off).toContain('temporalmente');
  expect(off).not.toContain('/digest/subscribe');
- const footerEn=await renderer.fetch(new Request('https://news.dev.pr/?lang=en'),{items:[],translations:{},feeds:[],alerts:{available:false}}).text();
+ const footerEn=await renderer.fetch(new Request('https://news.dev.pr/en'),{items:[],translations:{},feeds:[],alerts:{available:false}}).text();
  expect(footerEn).toContain('Get email matches for your phrase');
  expect(footerEn).toContain('Signups temporarily paused');
  const footerEs=await renderer.fetch(new Request('https://news.dev.pr/'),{items:[],translations:{},feeds:[],alerts:{available:false}}).text();
  expect(footerEs).toContain('Recibe por correo las noticias');
  expect(footerEs).toContain('pausadas temporalmente');
  const on=await renderer.fetch(new Request('https://news.dev.pr/signup'),{items:[],translations:{},feeds:[],alerts:{available:true,siteKey:'0xSITEKEY'}}).text();
- expect(on).toContain('action="/alerts/signup?lang=es"');
+ expect(on).toContain('action="/alerts/signup"');
  expect(on).toContain('name="phrase"');
  expect(on).toContain('0xSITEKEY');
  expect(on).toContain('challenges.cloudflare.com/turnstile/v0/api.js');
@@ -62,7 +62,8 @@ it('shows keyword alerts with a truthful paused state when verification is missi
  expect(on).toContain('__prTsOk');
  expect(on).toContain('aria-live');
  expect(on).toContain('preventDefault');
- const onEn=await renderer.fetch(new Request('https://news.dev.pr/signup?lang=en'),{items:[],translations:{},feeds:[],alerts:{available:true,siteKey:'0xSITEKEY'}}).text();
+ const onEn=await renderer.fetch(new Request('https://news.dev.pr/en/signup'),{items:[],translations:{},feeds:[],alerts:{available:true,siteKey:'0xSITEKEY'}}).text();
+ expect(onEn).toContain('action="/en/alerts/signup"');
  expect(onEn).toContain('Keyword alerts');expect(onEn).toContain('Create alert');
 });
 it('rejects malformed JSON subscription input with a truthful 400',async()=>{
@@ -86,7 +87,7 @@ it('shows the excerpt once per hero and story card, with no repeated Why-it-matt
  const en={...item('nimb','English headline'),summary:'The agency published the report today.'};
  const cache={[es.url]:{originalTitle:es.title,originalSummary:es.summary,title:'Translated headline',summary:'An official confirmed the agreement this morning.'}};
  const data={items:[es,en],translations:cache,feeds:[]};
- for(const edition of ['/','/?lang=en']){
+ for(const edition of ['/','/en']){
   const html=await renderer.fetch(new Request('https://news.dev.pr'+edition),data).text();
   expect(html).not.toContain('class="importance"');
   expect(html).not.toContain('Por qué importa');expect(html).not.toContain('Why it matters');
@@ -95,15 +96,15 @@ it('shows the excerpt once per hero and story card, with no repeated Why-it-matt
  expect(spanish.split(es.summary).length-1).toBe(1);
  expect(spanish.split(en.summary).length-1).toBe(1);
  expect(spanish.split('An official confirmed the agreement this morning.').length-1).toBe(0);
- const english=await renderer.fetch(new Request('https://news.dev.pr/?lang=en'),data).text();
+ const english=await renderer.fetch(new Request('https://news.dev.pr/en'),data).text();
  expect(english.split('An official confirmed the agreement this morning.').length-1).toBe(1);
  expect(english.split(en.summary).length-1).toBe(1);
  expect(english.split(es.summary).length-1).toBe(0);
- const storyEs=await renderer.fetch(new Request('https://news.dev.pr/story?id=x'),{...data,story:true}).text();
+ const storyEs=await renderer.fetch(new Request('https://news.dev.pr/story/1'),{...data,story:true}).text();
  expect(storyEs).not.toContain('class="importance"');expect(storyEs).not.toContain('Por qué importa');
- expect(storyEs.split(es.summary).length-1).toBe(1);
- const storyEn=await renderer.fetch(new Request('https://news.dev.pr/story?id=x&lang=en'),{...data,story:true}).text();
- expect(storyEn.split('An official confirmed the agreement this morning.').length-1).toBe(1);
+ expect(mainOf(storyEs).split(es.summary).length-1).toBe(1);
+ const storyEn=await renderer.fetch(new Request('https://news.dev.pr/en/story/1'),{...data,story:true}).text();
+ expect(mainOf(storyEn).split('An official confirmed the agreement this morning.').length-1).toBe(1);
  expect(storyEn).not.toContain('Why it matters');
 });
 it('opens the More-sections menu in-flow at full width on narrow viewports instead of an offscreen popup',async()=>{
@@ -134,31 +135,31 @@ it('links each card source to its own view and leaves the headline on /click',as
  const unknown={...item('not-a-source','Titular sin registro')};
  const html=await renderer.fetch(new Request('https://news.dev.pr/'),{items:[endi,reddit,unknown],translations:{},feeds:[]}).text();
  const main=mainOf(html);
- expect(main).toContain('<span class="src"><a href="/?source=endi&amp;lang=es">El Nuevo Día</a></span>');
- expect(main).toContain('<span class="src"><a href="/?source=reddit_puertorico&amp;lang=es">Reddit · r/PuertoRico</a></span>');
+ expect(main).toContain('<span class="src"><a href="/?source=endi">El Nuevo Día</a></span>');
+ expect(main).toContain('<span class="src"><a href="/?source=reddit_puertorico">Reddit · r/PuertoRico</a></span>');
  expect(main).toContain('<span class="src">not-a-source</span>');
  expect(main).not.toContain('source=not-a-source');
  const srcHrefs=[...main.matchAll(/<span class="src"><a href="([^"]+)">/g)].map(match=>match[1]);
  expect(srcHrefs.length).toBeGreaterThan(0);
  expect(srcHrefs.every(href=>href.startsWith('/?source=')&&!href.includes('/click'))).toBe(true);
  expect(main.split(`/click?url=${encodeURIComponent(endi.url)}`).length-1).toBeGreaterThan(0);
- const en=await renderer.fetch(new Request('https://news.dev.pr/s/negocios?lang=en'),{items:[item('nimb','English headline')],translations:{},feeds:[]}).text();
- expect(mainOf(en)).toContain('<span class="src"><a href="/?source=nimb&amp;lang=en">News is my Business</a></span>');
- const story=await renderer.fetch(new Request('https://news.dev.pr/story?id=4'),{items:[endi],translations:{},feeds:[],story:true}).text();
+ const en=await renderer.fetch(new Request('https://news.dev.pr/en/s/negocios'),{items:[item('nimb','English headline')],translations:{},feeds:[]}).text();
+ expect(mainOf(en)).toContain('<span class="src"><a href="/en?source=nimb">News is my Business</a></span>');
+ const story=await renderer.fetch(new Request('https://news.dev.pr/story/4'),{items:[endi],translations:{},feeds:[],story:true}).text();
  const storyMain=mainOf(story);
- expect(storyMain).toContain('<span class="src"><a href="/?source=endi&amp;lang=es">El Nuevo Día</a></span>');
+ expect(storyMain).toContain('<span class="src"><a href="/?source=endi">El Nuevo Día</a></span>');
  expect(storyMain).toContain(`/click?url=${encodeURIComponent(endi.url)}`);
  expect(html).toContain('.meta .src a:hover,.meta .src a:focus-visible{text-decoration:underline');
 });
 it('adds a stories link on /fuentes and a clearable chip while a source filter is active',async()=>{
  const fuentes=await renderer.fetch(new Request('https://news.dev.pr/fuentes'),{items:[],translations:{},feeds:[]}).text();
  expect(fuentes.match(/Ver sus noticias →/g)).toHaveLength(sources.length);
- expect(fuentes).toContain('href="/?source=endi&amp;lang=es"');
- expect(fuentes).toContain('href="/?source=reddit_puertorico&amp;lang=es"');
+ expect(fuentes).toContain('href="/?source=endi"');
+ expect(fuentes).toContain('href="/?source=reddit_puertorico"');
  expect(fuentes).not.toContain('See its stories');
- const fuentesEn=await renderer.fetch(new Request('https://news.dev.pr/fuentes?lang=en'),{items:[],translations:{},feeds:[]}).text();
+ const fuentesEn=await renderer.fetch(new Request('https://news.dev.pr/en/fuentes'),{items:[],translations:{},feeds:[]}).text();
  expect(fuentesEn.match(/See its stories →/g)).toHaveLength(sources.length);
- expect(fuentesEn).toContain('href="/?source=metro&amp;lang=en"');
+ expect(fuentesEn).toContain('href="/en?source=metro"');
  const endi=item('endi','Solo Endi');
  const other=item('noticel','Solo Noticel');
  const home=await renderer.fetch(new Request('https://news.dev.pr/?source=endi'),{items:[endi,other],translations:{},feeds:[],trending:[{item:other,clicks:9},{item:endi,clicks:2}]}).text();
@@ -167,7 +168,7 @@ it('adds a stories link on /fuentes and a clearable chip while a source filter i
  expect(chip).toContain('Mostrando solo:');
  expect(chip).toContain('<strong>El Nuevo Día</strong>');
  expect(chip).toContain('>Quitar filtro</a>');
- expect(chip).toContain('href="/?lang=es"');
+ expect(chip).toContain('href="/"');
  expect(chip).not.toContain('source=');
  expect(main).toContain('Solo Endi');
  expect(main).not.toContain('Solo Noticel');
@@ -180,20 +181,20 @@ it('adds a stories link on /fuentes and a clearable chip while a source filter i
  const ignored=await renderer.fetch(new Request('https://news.dev.pr/?source=nope'),{items:[endi],translations:{},feeds:[]}).text();
  expect(ignored).not.toContain('class="source-chip"');
  expect(mainOf(ignored)).toContain('Solo Endi');
- const section=await renderer.fetch(new Request('https://news.dev.pr/s/politica?source=endi&lang=en&page=2'),{items:[endi],translations:{},feeds:[]}).text();
+ const section=await renderer.fetch(new Request('https://news.dev.pr/en/s/politica?source=endi&page=2'),{items:[endi],translations:{},feeds:[]}).text();
  const sectionChip=chipOf(section);
  expect(sectionChip).toContain('Showing only:');
  expect(sectionChip).toContain('>Clear filter</a>');
- expect(sectionChip).toContain('href="/s/politica?lang=en&amp;page=2"');
+ expect(sectionChip).toContain('href="/en/s/politica?page=2"');
  expect(sectionChip).not.toContain('source=');
  expect(section).toContain('>Apply</button>');
  expect(section).toContain('<option value="endi" selected>');
  const star=item('sjds','Solo Daily Star');
- const search=await renderer.fetch(new Request('https://news.dev.pr/search?q=luma&source=sjds&lang=en&page=3'),{items:[star,other],translations:{},feeds:[]}).text();
+ const search=await renderer.fetch(new Request('https://news.dev.pr/en/search?q=luma&source=sjds&page=3'),{items:[star,other],translations:{},feeds:[]}).text();
  const searchChip=chipOf(search);
  expect(searchChip).toContain('Showing only:');
  expect(searchChip).toContain('<strong>San Juan Daily Star</strong>');
- expect(searchChip).toContain('href="/search?lang=en&amp;q=luma&amp;page=3"');
+ expect(searchChip).toContain('href="/en/search?q=luma&amp;page=3"');
  expect(searchChip).not.toContain('source=');
  expect(mainOf(search)).toContain('Solo Daily Star');
  expect(mainOf(search)).not.toContain('Solo Noticel');
@@ -206,13 +207,13 @@ it('adds a stories link on /fuentes and a clearable chip while a source filter i
 });
 it('includes verified English originals from mixed-language publishers without a Translated label',async()=>{
  const en={...item('endi','Senate confirms the new ambassador'),originalLanguage:'en' as const};
- const html=await renderer.fetch(new Request('https://news.dev.pr/?lang=en'),{items:[en],translations:{},feeds:[]}).text();
+ const html=await renderer.fetch(new Request('https://news.dev.pr/en'),{items:[en],translations:{},feeds:[]}).text();
  expect(html).toContain('Senate confirms the new ambassador');expect(html).toContain('Original in English');expect(html).not.toContain('Translated · Original');
 });
 
  it('describes the build process in each edition without inventing model usage statistics',async()=>{
-  for(const [lang,heading,credit] of [['en','How this was built','Created for fun by'],['es','Cómo se construyó','Creado por diversión por']]){
-   const html=await renderer.fetch(new Request('https://news.dev.pr/about?lang='+lang),{items:[],translations:{},feeds:[]}).text();
+  for(const [lang,path,heading,credit] of [['en','/en/about','How this was built','Created for fun by'],['es','/about','Cómo se construyó','Creado por diversión por']]){
+   const html=await renderer.fetch(new Request('https://news.dev.pr'+path),{items:[],translations:{},feeds:[]}).text();
    expect(html).toContain(heading);
    for(const name of ['Grok','t3.codes','Roux','Codex','GLM-5.3-Flash Cloud','OpenCode','Ollama Cloud','Cloudflare Workers','D1','R2','Llama 3.3',credit,'https://blog.beguelin.com','mailto:prnews@code.pr'])expect(html).toContain(name);
    expect(html).toContain(lang==='en'?'not a complete authorship record':'no un registro completo de autoría');
@@ -222,11 +223,11 @@ it('includes verified English originals from mixed-language publishers without a
  });
 
 it('explains runtime AI satire in both About editions without replacing development history', async()=>{
- for(const [lang,heading,input,ratings] of [
-  ['es','Cómo funciona la sátira con IA','no navega por el artículo completo','no entrenan el modelo'],
-  ['en','How AI satire works','does not browse the full article','do not train the model'],
+ for(const [path,heading,input,ratings] of [
+  ['/about','Cómo funciona la sátira con IA','no navega por el artículo completo','no entrenan el modelo'],
+  ['/en/about','How AI satire works','does not browse the full article','do not train the model'],
  ]) {
-  const html=await renderer.fetch(new Request(`https://news.dev.pr/about?lang=${lang}`),{items:[],translations:{},feeds:[]}).text();
+  const html=await renderer.fetch(new Request(`https://news.dev.pr${path}`),{items:[],translations:{},feeds:[]}).text();
   const section=html.match(/<section aria-labelledby="ai-satire">([\s\S]*?)<\/section>/)?.[1];
   expect(section).toBeDefined();
   for(const text of [heading,input,ratings,'Cloudflare Workers AI','Meta Llama 3.3 70B (FP8 Fast)','https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/']) expect(section).toContain(text);

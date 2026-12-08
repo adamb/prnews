@@ -1,5 +1,5 @@
 import { currentItem } from './current-item';
-import { englishSections, type Language } from './i18n';
+import { englishSections, localUrl, type Language } from './i18n';
 import type { Item } from './parse';
 import { COMPARE_WINDOW_MS } from './source-compare';
 import { fold, navigationSections, primarySection } from './sections';
@@ -192,7 +192,7 @@ export function renderRecurringThemes(report: ThemeReport, lang: Language, track
     const phrases = theme.phrases.map(phrase => `<li>${esc(phrase)}</li>`).join('');
     const examples = theme.examples.map(example => {
       const href = example.storyId
-        ? `/story?id=${example.storyId}${lang === 'en' ? '&lang=en' : ''}`
+        ? localUrl('/story/' + example.storyId, lang)
         : tracked ? `/click?url=${encodeURIComponent(example.url)}` : example.url;
       const external = example.storyId ? '' : ' target="_blank" rel="noopener noreferrer"';
       const why = example.phrases.length

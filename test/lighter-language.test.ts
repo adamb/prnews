@@ -77,7 +77,7 @@ it('accepts the edition the reader asked for and ignores proper names', () => {
 it('asks in the page language and does not clamp the satire note', async () => {
  const translation = {[spanishStory.url]: {originalTitle: spanishStory.title, originalSummary: spanishStory.summary, title:"PRITS Launches PRITS Academy to Strengthen Public Servants' Technological Competencies", summary:'The agency announced training for public servants.'}};
  const data = {items:[spanishStory, englishStory], translations:translation, feeds:[], lighter:{[key(spanishStory,'en')]: spanishTake, [key(spanishStory,'es')]: spanishTake, [key(englishStory,'en')]: englishTake}};
- const english = await renderer.fetch(new Request('https://news.dev.pr/?lang=en'), data).text();
+ const english = await renderer.fetch(new Request('https://news.dev.pr/en'), data).text();
  expect(english).toContain(`data-lighter-url="${spanishStory.url}" data-lighter-lang="en" data-cached="0"`);
  expect(english).toContain(`data-lighter-url="${englishStory.url}" data-lighter-lang="en" data-cached="1"`);
  expect(english).toContain('Show satire');
@@ -173,7 +173,7 @@ it('replaces only a wrong-language cache cell and will not serve it from the oth
  const run = vi.fn(async () => ({response: JSON.stringify({text: namedEnglish})}));
  const env = {DB, AI:{run}} as unknown as Env;
  const now = Date.UTC(2026, 10, 17, 18, 30, 0);
- const home = await worker.fetch(new Request('https://news.dev.pr/?lang=en'), env);
+ const home = await worker.fetch(new Request('https://news.dev.pr/en'), env);
  expect(home.status).toBe(200);
  const homeHtml = await home.text();
  expect(homeHtml).toContain('data-lighter-lang="en" data-cached="0"');

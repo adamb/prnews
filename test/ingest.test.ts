@@ -56,7 +56,7 @@ it('scans all feeds, preserves first-seen times, handles 304 and isolates failur
  expect(nonFeeds.length).toBeGreaterThanOrEqual(1);expect(nonFeeds.length).toBeLessThanOrEqual(12);
  expect((await DB.prepare('SELECT COUNT(*) AS n FROM articles').first<any>()).n).toBe(count);
  expect((await DB.prepare("SELECT payload FROM articles WHERE source='telemundo' LIMIT 1").first<any>()).payload).toBe(first!.payload);
- const response=await worker.fetch(new Request('https://example.com/?lang=en'),env);
+ const response=await worker.fetch(new Request('https://example.com/en'),env);
  expect(response.status).toBe(200);expect(await response.text()).not.toContain('class="notice"'); // banner removed; feed status stays in /api/live and /stats
 });
 it('rejects unauthenticated refresh requests and skips overlapping jobs',async()=>{

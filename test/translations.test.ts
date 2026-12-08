@@ -30,7 +30,7 @@ it('preserves original content and does not use stale translations', () => {
 });
 it('renders translated headlines, original links, and language annotations', async () => {
  const item = items.find(i => i.source === 'noticel')!;
- const html = await worker.fetch(new Request('https://example.com/?lang=en'),{items:[item],translations:{},feeds:[]}).text();
+ const html = await worker.fetch(new Request('https://example.com/en'),{items:[item],translations:{},feeds:[]}).text();
  const title = translated(item, 'en').title.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
  expect(html).toContain(title);
  expect(html).toContain('Translated · Original in Spanish');
@@ -38,16 +38,19 @@ it('renders translated headlines, original links, and language annotations', asy
  expect(Object.keys(translations).length).toBe(items.filter(needsBundledTranslation).length);
 });
 it('language URLs preserve pagination and replace the existing language', () => {
- expect(localUrl('/s/mundo?page=2&lang=es','en')).toBe('/s/mundo?page=2&lang=en');
+ expect(localUrl('/s/mundo?page=2&lang=es','en')).toBe('/en/s/mundo?page=2');
+ expect(localUrl('/en/s/mundo?page=2','es')).toBe('/s/mundo?page=2');
+ expect(localUrl('/en/','es')).toBe('/');
+ expect(localUrl('/','en')).toBe('/en');
 });
 it('never shows pending Spanish articles in the English edition',async()=>{
  const item={...items.find(i=>i.source==='noticel')!,title:'Nueva noticia pendiente',url:'https://example.com/new/'};
  const live={items:[item],translations:{},feeds:[]};
- const en=await worker.fetch(new Request('https://example.com/?lang=en'),live).text();
+ const en=await worker.fetch(new Request('https://example.com/en'),live).text();
  expect(en).not.toContain(item.title);
  expect(en).not.toContain('posts are awaiting English translation'); // counts live in /api/live and /stats, not on public pages
  expect(en).not.toContain('class="notice"');
- const es=await worker.fetch(new Request('https://example.com/?lang=es'),live).text();
+ const es=await worker.fetch(new Request('https://example.com/'),live).text();
  expect(es).toContain(item.title);
 });
 

@@ -313,7 +313,7 @@ describe('section classification', () => {
 describe('rendered pages', () => {
  it('labels the source on /fuentes as a public HTML homepage, not RSS', async () => {
   const es = await renderer.fetch(new Request('https://news.dev.pr/fuentes'), { items: [], translations: {}, feeds: [] }).text();
-  const en = await renderer.fetch(new Request('https://news.dev.pr/fuentes?lang=en'), { items: [], translations: {}, feeds: [] }).text();
+  const en = await renderer.fetch(new Request('https://news.dev.pr/en/fuentes'), { items: [], translations: {}, feeds: [] }).text();
   const row = (page: string) => {
    const start = page.indexOf('Tu Noticia PR');
    const end = page.indexOf('</span></div>', start);
@@ -329,7 +329,7 @@ describe('rendered pages', () => {
   expect(subscribedOn.tunoticiapr).toBe('2026-11-29');
   const live = { items: [], translations: {}, feeds: [{ source: 'tunoticiapr', last_ok: Date.now(), error: null }] as never, sourceClicks: null };
   const es = await renderer.fetch(new Request('https://news.dev.pr/comparar'), live).text();
-  const en = await renderer.fetch(new Request('https://news.dev.pr/comparar?lang=en'), live).text();
+  const en = await renderer.fetch(new Request('https://news.dev.pr/en/comparar'), live).text();
   expect(es).toContain('data-source="tunoticiapr"');
   expect(es).toContain('Portada pública en HTML (incluidos sus videos en tunoticiatv.com), registrada el 29 de noviembre de 2026. No ofrece un RSS de noticias utilizable. Un día anterior sin artículo capturado es un guion.');
   expect(en).toContain('Public homepage HTML (including its videos on tunoticiatv.com), registered on November 29, 2026. The site offers no usable news RSS. A day before that with no captured article is a dash.');
@@ -343,7 +343,7 @@ describe('rendered pages', () => {
   expect(body).toContain('Asesinan a un hombre en Piñones');
  });
  it('uses a fresh HTML cache namespace', () => {
-  expect(readFileSync('src/index.ts', 'utf8')).toContain("caches.open('prnews-html-v51')");
+  expect(readFileSync('src/index.ts', 'utf8')).toContain("caches.open('prnews-html-v52')");
  });
 });
 
@@ -424,7 +424,7 @@ describe('live ingestion', () => {
   expect(after).toEqual(before);
   expect((await DB.prepare("SELECT status,item_count FROM feed_state WHERE source='tunoticiapr'").first<any>())).toMatchObject({ status: 304, item_count: 48 });
   // The public page renders the stored stories in both editions.
-  const home = await worker.fetch(new Request('https://example.com/?lang=en'), env);
+  const home = await worker.fetch(new Request('https://example.com/en'), env);
   expect(home.status).toBe(200);
  });
  it('accepts an LLM reply that omits the summary key when the item summary is empty', async () => {

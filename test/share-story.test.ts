@@ -34,7 +34,7 @@ describe('share control', () => {
   const withId = await (await render('/', [item], { storyIds: { [item.url]: 42 } })).text();
   const card = articleOf(withId, item.title);
   expect(card).toContain('class="share-ask"');
-  expect(card).toContain('data-share-path="/story?id=42"');
+  expect(card).toContain('data-share-path="/story/42"');
   expect(card).toContain('data-share-lang="es"');
   expect(card).toContain('>Compartir<');
   expect(card).not.toContain('lang=en');
@@ -42,14 +42,14 @@ describe('share control', () => {
   expect(articleOf(bare, item.title)).not.toContain('share-ask');
   expect(bare).not.toContain('property="og:');
   expect(headOf(bare)).toContain('<link rel="canonical" href="https://news.dev.pr/">');
-  expect(headOf(bare)).not.toContain('/story?');
+  expect(headOf(bare)).not.toContain('/story/');
  });
 
- it('adds lang=en to the shared path on the English edition and keeps the button quiet on brief cards', async () => {
+ it('uses /en/story/<id> as the shared path on the English edition and keeps the button quiet on brief cards', async () => {
   const englishItem = story({ title: 'The agency posted a new office schedule', summary: 'A spokesperson confirmed the new hours this morning.', originalLanguage: 'en' });
-  const html = await (await render('/?lang=en', [englishItem], { storyIds: { [englishItem.url]: 42 } })).text();
+  const html = await (await render('/en', [englishItem], { storyIds: { [englishItem.url]: 42 } })).text();
   const card = articleOf(html, englishItem.title);
-  expect(card).toContain('data-share-path="/story?id=42&amp;lang=en"');
+  expect(card).toContain('data-share-path="/en/story/42"');
   expect(card).toContain('data-share-lang="en"');
   expect(card).toContain('>Share<');
   expect(html).toContain('.card.brief .share-ask,.card.mid .share-ask{min-height:28px;padding:3px 0;border:0;font-size:11.5px}');
@@ -78,14 +78,14 @@ describe('story social preview', () => {
 
  it('emits escaped verbatim Open Graph tags for the Spanish story, including a safe https image', async () => {
   expect(valid(satire, item, 'es')).toBe(true);
-  const html = await (await render('/story?id=7', [item], { story: true, storyIds: { [item.url]: 7 }, lighter: { [key(item, 'es')]: satire } })).text();
+  const html = await (await render('/story/7', [item], { story: true, storyIds: { [item.url]: 7 }, lighter: { [key(item, 'es')]: satire } })).text();
   const head = headOf(html);
-  expect(head).toContain('<link rel="canonical" href="https://news.dev.pr/story?id=7">');
+  expect(head).toContain('<link rel="canonical" href="https://news.dev.pr/story/7">');
   expect(head).toContain('<meta property="og:type" content="article">');
   expect(head).toContain('<meta property="og:site_name" content="news.dev.pr">');
   expect(head).toContain(`<meta property="og:title" content="${esc(headline)}">`);
   expect(head).toContain(`<meta property="og:description" content="${esc(excerpt)}">`);
-  expect(head).toContain('<meta property="og:url" content="https://news.dev.pr/story?id=7">');
+  expect(head).toContain('<meta property="og:url" content="https://news.dev.pr/story/7">');
   expect(head).toContain('<meta property="og:locale" content="es_PR">');
   expect(head).toContain('<meta property="og:image" content="https://img.example/photo.jpg">');
   expect(head).toContain('<meta name="twitter:card" content="summary_large_image">');
@@ -95,27 +95,27 @@ describe('story social preview', () => {
   expect(html).toContain('Mostrar sátira');
   expect(html).not.toContain('Ver la sátira guardada');
   expect(html).toContain('/click?url=' + encodeURIComponent(item.url));
-  expect(html).toContain('data-share-path="/story?id=7"');
+  expect(html).toContain('data-share-path="/story/7"');
   expect(excerpt.length).toBeLessThanOrEqual(300);
   expect(head).toContain(esc(excerpt));
  });
 
- it('uses the English headline, excerpt, locale, and lang=en permalink', async () => {
-  const html = await (await render('/story?id=7&lang=en', [item], { story: true, storyIds: { [item.url]: 7 }, translations: { [item.url]: english } })).text();
+ it('uses the English headline, excerpt, locale, and /en/story/<id> permalink', async () => {
+  const html = await (await render('/en/story/7', [item], { story: true, storyIds: { [item.url]: 7 }, translations: { [item.url]: english } })).text();
   const head = headOf(html);
   expect(head).toContain(`<meta property="og:title" content="${esc(english.title)}">`);
   expect(head).toContain(`<meta property="og:description" content="${esc(english.summary)}">`);
   expect(head).not.toContain(`content="${esc(headline)}"`);
   expect(head).toContain('<meta property="og:locale" content="en_US">');
-  expect(head).toContain('<link rel="canonical" href="https://news.dev.pr/story?id=7&amp;lang=en">');
-  expect(head).toContain('<meta property="og:url" content="https://news.dev.pr/story?id=7&amp;lang=en">');
-  expect(html).toContain('data-share-path="/story?id=7&amp;lang=en"');
+  expect(head).toContain('<link rel="canonical" href="https://news.dev.pr/en/story/7">');
+  expect(head).toContain('<meta property="og:url" content="https://news.dev.pr/en/story/7">');
+  expect(html).toContain('data-share-path="/en/story/7"');
   expect(html).toContain('>Share<');
  });
 
  it('omits og:image for http, stock, and publisher placeholders, and uses a summary card', async () => {
   const http = story({ title: 'Horario por http', summary: excerpt, image: 'http://img.example/photo.jpg' });
-  const httpHtml = await (await render('/story?id=8', [http], { story: true, storyIds: { [http.url]: 8 } })).text();
+  const httpHtml = await (await render('/story/8', [http], { story: true, storyIds: { [http.url]: 8 } })).text();
   const httpHead = headOf(httpHtml);
   expect(httpHead).not.toContain('og:image');
   expect(httpHead).not.toContain('http://img.example/photo.jpg');
@@ -123,19 +123,19 @@ describe('story social preview', () => {
 
   const stock = 'https://cdn.example/stock.jpg';
   const copies = [0, 1, 2, 3].map(i => story({ title: `Historia distinta número ${i} del archivo municipal`, summary: `Extracto propio número ${i} sobre el horario.`, image: stock }));
-  const stockHtml = await (await render('/story?id=9', copies, { story: true, storyIds: { [copies[0].url]: 9 } })).text();
+  const stockHtml = await (await render('/story/9', copies, { story: true, storyIds: { [copies[0].url]: 9 } })).text();
   const stockHead = headOf(stockHtml);
   expect(stockHead).not.toContain('og:image');
   expect(stockHead).not.toContain('stock.jpg');
   expect(stockHead).toContain('<meta name="twitter:card" content="summary">');
 
   const placeholder = story({ title: 'Tarjeta de Metro', summary: excerpt, image: 'https://www.metro.pr/og-default.jpg' });
-  const placeholderHead = headOf(await (await render('/story?id=10', [placeholder], { story: true, storyIds: { [placeholder.url]: 10 } })).text());
+  const placeholderHead = headOf(await (await render('/story/10', [placeholder], { story: true, storyIds: { [placeholder.url]: 10 } })).text());
   expect(placeholderHead).not.toContain('og:image');
   expect(placeholderHead).not.toContain('og-default.jpg');
 
   const plain = story({ title: 'Sin foto', summary: excerpt, image: '' });
-  const plainHead = headOf(await (await render('/story?id=11', [plain], { story: true, storyIds: { [plain.url]: 11 } })).text());
+  const plainHead = headOf(await (await render('/story/11', [plain], { story: true, storyIds: { [plain.url]: 11 } })).text());
   expect(plainHead).not.toContain('og:image');
   expect(plainHead).toContain('<meta name="twitter:card" content="summary">');
  });
@@ -148,18 +148,21 @@ describe('story social preview', () => {
    expect(html).not.toContain('property="og:');
    expect(html).not.toContain('twitter:card');
    expect(headOf(html)).toContain('rel="canonical"');
-   expect(headOf(html)).not.toContain('/story?');
+   expect(headOf(html)).not.toContain('/story/');
   }
-  const missing = await render('/story?id=99', [], { story: true });
+  const missing = await render('/story/99', [], { story: true });
   expect(missing.status).toBe(404);
   const missingHtml = await missing.text();
   expect(missingHtml).not.toContain('property="og:');
   expect(missingHtml).not.toContain('rel="canonical"');
   expect(missingHtml).not.toContain('twitter:card');
-  expect(missingHtml).toContain('Noticia no disponible');
-  const invalid = await (await render('/story?id=nope', [item], { story: true })).text();
-  expect(headOf(invalid)).not.toContain('property="og:');
-  expect(articleOf(invalid, item.title)).not.toContain('share-ask');
+  expect(missingHtml).toContain('Noticia no encontrada');
+  const invalid = await render('/story/nope', [item], { story: true });
+  expect(invalid.status).toBe(404);
+  const invalidHtml = await invalid.text();
+  expect(headOf(invalidHtml)).not.toContain('property="og:');
+  expect(invalidHtml.slice(invalidHtml.indexOf('<main'), invalidHtml.indexOf('</main>'))).not.toContain('share-ask');
+  expect(invalidHtml).toContain('Noticia no encontrada');
  });
 });
 
@@ -210,7 +213,7 @@ describe('story id query', () => {
    'SELECT a.payload AS payload,a.translation AS translation,s.id AS story_id FROM articles a LEFT JOIN story_ids s ON s.url=a.url WHERE a.published_at>=? ORDER BY a.published_at DESC LIMIT 10000',
   ]);
   expect(seen.some(sqlText => /story_ids WHERE url IN/.test(sqlText))).toBe(false);
-  expect(articleOf(homeHtml, kept.title)).toContain(`data-share-path="/story?id=${id}"`);
+  expect(articleOf(homeHtml, kept.title)).toContain(`data-share-path="/story/${id}"`);
   expect(articleOf(homeHtml, orphan.title)).not.toContain('share-ask');
   expect(headOf(homeHtml)).not.toContain('property="og:');
   seen.length = 0;
@@ -219,7 +222,7 @@ describe('story id query', () => {
   expect(seen).toContain('SELECT payload,translation FROM articles WHERE published_at>=? ORDER BY published_at DESC LIMIT 10000');
   expect(seen.some(sqlText => sqlText.includes('story_ids'))).toBe(false);
 
-  const page = await worker.fetch(new Request(`https://news.dev.pr/story?id=${id}`), env);
+  const page = await worker.fetch(new Request(`https://news.dev.pr/story/${id}`), env);
   expect(page.status).toBe(200);
   const storyHtml = await page.text();
   const storyHead = headOf(storyHtml);
@@ -229,7 +232,7 @@ describe('story id query', () => {
   expect(storyHtml).not.toContain('Ver la sátira guardada');
   expect(storyHtml).not.toContain('Pedir una sátira');
   expect(storyHtml).toContain('/click?url=' + encodeURIComponent(kept.url));
-  expect(storyHtml).toContain(`data-share-path="/story?id=${id}"`);
+  expect(storyHtml).toContain(`data-share-path="/story/${id}"`);
   expect(storyHead).toContain(`<meta property="og:title" content="${esc(kept.title)}">`);
   expect(storyHead).toContain(`<meta property="og:description" content="${esc(kept.summary)}">`);
   expect(storyHead).not.toContain(satire);
@@ -239,22 +242,23 @@ describe('story id query', () => {
 
   const english: Translation = { originalTitle: kept.title, originalSummary: kept.summary, title: 'Bayamón offices posted a new schedule', summary: 'A spokesperson confirmed the schedule change this morning.' };
   sql.prepare('UPDATE articles SET translation=? WHERE url=?').run(JSON.stringify(english), kept.url);
-  const englishPage = await worker.fetch(new Request(`https://news.dev.pr/story?id=${id}&lang=en`), env);
+  const englishPage = await worker.fetch(new Request(`https://news.dev.pr/en/story/${id}`), env);
   const englishHtml = await englishPage.text();
   const englishHead = headOf(englishHtml);
   expect(englishHead).toContain(`<meta property="og:title" content="${esc(english.title)}">`);
   expect(englishHead).toContain('<meta property="og:locale" content="en_US">');
-  expect(englishHead).toContain(`<link rel="canonical" href="https://news.dev.pr/story?id=${id}&amp;lang=en">`);
-  expect(englishHtml).toContain(`data-share-path="/story?id=${id}&amp;lang=en"`);
+  expect(englishHead).toContain(`<link rel="canonical" href="https://news.dev.pr/en/story/${id}">`);
+  expect(englishHtml).toContain(`data-share-path="/en/story/${id}"`);
   expect(englishHtml).toContain('Show satire');
   expect(englishHtml).toContain('data-cached="1"');
   expect(englishHtml).not.toContain('Show the saved satire');
   expect(englishHtml).not.toContain('Ask for a satire');
   expect(headOf(englishHtml)).not.toContain(satireEn);
 
-  const missing = await worker.fetch(new Request('https://news.dev.pr/story?id=99999'), env);
+  const missing = await worker.fetch(new Request('https://news.dev.pr/story/99999'), env);
   expect(missing.status).toBe(404);
   const missingHtml = await missing.text();
+  expect(missingHtml).toContain('Noticia no encontrada');
   expect(missingHtml).not.toContain('property="og:');
   expect(missingHtml).not.toContain('SQLITE');
   expect(missingHtml).not.toContain('no such table');

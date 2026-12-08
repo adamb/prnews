@@ -404,9 +404,9 @@ it('orders read() newest-first and keeps /story?satire=1 and /stats accurate pas
  expect(bounded[key(active,'es')]).toBeUndefined();
  expect(bounded[key(active,'en')]).toBeUndefined();
 
- // /story?id=42&satire=1 queries just the story's 2 keys and renders the cached satire even past 1,000 rows.
+ // /story/42?satire=1 queries just the story's 2 keys and renders the cached satire even past 1,000 rows.
  queries.length = 0;
- const storyEs = await (await worker.fetch(new Request('https://news.dev.pr/story?id=42&satire=1'), env)).text();
+ const storyEs = await (await worker.fetch(new Request('https://news.dev.pr/story/42?satire=1'), env)).text();
  expect(storyEs).toContain(`<span>${spanishSatire}</span>`);
  expect(storyEs).toContain('>Ocultar sátira<');
  expect(storyEs).toContain(spanishSatire);
@@ -414,17 +414,17 @@ it('orders read() newest-first and keeps /story?satire=1 and /stats accurate pas
  expect(storyCacheQueries).toHaveLength(1);
  expect(storyCacheQueries[0]?.params).toBe(2);
 
- const storyEn = await (await worker.fetch(new Request('https://news.dev.pr/story?id=42&satire=1&lang=en'), env)).text();
+ const storyEn = await (await worker.fetch(new Request('https://news.dev.pr/en/story/42?satire=1'), env)).text();
  expect(storyEn).toContain(`<span>${englishSatire}</span>`);
  expect(storyEn).toContain('>Hide satire<');
 
  // /stats finds both active takes without truncation warnings despite 1,010 historical rows.
- const statsEn = await (await worker.fetch(new Request('https://news.dev.pr/stats?lang=en'), env)).text();
+ const statsEn = await (await worker.fetch(new Request('https://news.dev.pr/en/stats'), env)).text();
  expect(statsEn).toContain('Ready to show, valid text for the current headline and excerpt: Spanish 1 · English 1.');
  expect(statsEn).not.toContain('at most 1000 texts');
  expect(statsEn).toContain(englishSatire);
 
- const statsEs = await (await worker.fetch(new Request('https://news.dev.pr/stats?lang=es'), env)).text();
+ const statsEs = await (await worker.fetch(new Request('https://news.dev.pr/stats'), env)).text();
  expect(statsEs).toContain('Listas para mostrar, texto válido del titular y extracto actuales: español 1 · inglés 1.');
  expect(statsEs).not.toContain('como máximo 1000 textos');
  expect(statsEs).toContain(spanishSatire);
