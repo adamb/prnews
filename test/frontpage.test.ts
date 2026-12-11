@@ -188,6 +188,18 @@ describe('front page markup', () => {
   expect(css).toContain('.card.lead.noimg,.card.hero.noimg{display:grid;grid-template-columns:minmax(0,1fr) 64px;grid-template-areas:"body pic"');
   // Only the first, above-the-fold image loads eagerly.
   expect(html.match(/loading="lazy"/g)?.length ?? 0).toBe(html.match(/<img /g)!.length - html.match(/fetchpriority="high"/g)!.length);
+  // Ordinary thumbnails are never given an inline ratio override.
+  expect(html).not.toContain('style="aspect-ratio');
+ });
+ it('renders news.pr share cards at their intrinsic 1200×630 ratio so the baked-in text is not cropped', async () => {
+  // news.pr's generated og card is 1200×630 with headline text reaching nearly edge to edge;
+  // a 3:2 cover crop cut "Governor" to "overnor" and the news.pr wordmark to "ws.pr".
+  const og = story({ source: 'newspr', title: 'Governor will ask the federal court to cancel the New Fortress Energy gas-supply contract', image: 'https://news.pr/og/story/f1816417844c4db2a4952fb2aaef425f.jpg?lang=en&r=5&v=1' });
+  const photo = story({ source: 'newspr', title: 'A second story whose thumbnail is a photograph', image: 'https://img.example/photo.jpg' });
+  const html = mainOf(await render('/en/s/politica', [og, photo]));
+  expect(html).toContain('<a class="picture" style="aspect-ratio:1200/630"');
+  expect(html).toMatch(/<img src="https:\/\/news\.pr\/og\/story\/f1816417844c4db2a4952fb2aaef425f\.jpg[^"]*" alt="" width="1200" height="630"/);
+  expect(html).not.toMatch(/<img src="https:\/\/img\.example\/photo\.jpg"[^>]*width="1200"/);
  });
  it('clips a one-line Reddit summary inside the section grid', () => {
   // nowrap text sets a grid item's min-content width unless that item can shrink.

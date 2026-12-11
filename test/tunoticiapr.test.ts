@@ -343,7 +343,7 @@ describe('rendered pages', () => {
   expect(body).toContain('Asesinan a un hombre en Piñones');
  });
  it('uses a fresh HTML cache namespace', () => {
-  expect(readFileSync('src/index.ts', 'utf8')).toContain("caches.open('prnews-html-v52')");
+  expect(readFileSync('src/index.ts', 'utf8')).toContain("caches.open('prnews-html-v53')");
  });
 });
 
