@@ -146,6 +146,12 @@ export default {
    : `<button type="button" class="lighter-ask" data-lighter-url="${escape(original.url)}" data-lighter-lang="${lang}" data-cached="${known?'1':'0'}" aria-expanded="false">${t('Mostrar sátira','Show satire')}</button>`;
   const lighter=articleEligible(original)?`<div class="lighter">${satireAsk}${share}${satireNote}</div>`:(share?`<div class="share">${share}</div>`:'');
   const image = safeUrl(item.image);
+  // news.pr serves generated 1200×630 share cards whose headline text reaches nearly edge to edge;
+  // center-cropping one into a 3:2 or 1:1 box (object-fit:cover) cuts words off both sides. These
+  // known og-card images keep their intrinsic ratio inline, so the box matches the picture exactly
+  // (no crop, no letterbox) and never shifts while loading: the server knows the ratio before the
+  // image arrives, just like the fixed-ratio boxes.
+  const ogCard = image.startsWith('https://news.pr/og/');
   // Every outbound link runs through /click when the page is served live, so the
   // click ledger covers archive and story pages too — /click redirects only
   // DB-known destinations (articles, story permalinks, or archive revisions) and
@@ -164,7 +170,7 @@ export default {
   const label = community ? (item.translated ? t('Discusión de la comunidad · Traducido', 'Community discussion · Translated') : t('Discusión de la comunidad · Publicación original', 'Community discussion · Original post')) : item.translated ? t('Traducido · Original en inglés', 'Translated · Original in Spanish') : isEnglishItem(item) ? t('EN · En inglés', 'Original in English') : lang === 'en' ? 'Original in Spanish · Translation unavailable' : '';
   const name = sourceName(item.source);
   const mark = sourceMark(item.source, name);
-  const picture = variant === 'brief' ? '' : `<a class="picture" href="${escape(outbound)}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><span class="ph" style="--h:${mark.hue}"><b>${escape(mark.code)}</b></span>${image ? `<img src="${escape(image)}" alt="" width="640" height="${variant === 'hero' ? 400 : 427}" ${variant === 'hero' ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true">` : ''}</a>`;
+  const picture = variant === 'brief' ? '' : `<a class="picture"${ogCard ? ' style="aspect-ratio:1200/630"' : ''} href="${escape(outbound)}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><span class="ph" style="--h:${mark.hue}"><b>${escape(mark.code)}</b></span>${image ? `<img src="${escape(image)}" alt="" width="${ogCard ? 1200 : 640}" height="${ogCard ? 630 : variant === 'hero' ? 400 : 427}" ${variant === 'hero' ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true">` : ''}</a>`;
   const heading = variant === 'hero' ? 'h2' : 'h3';
   const showExcerpt = item.summary && (community || ['hero', 'lead', 'tile', 'side'].includes(variant));
   const alsoLine = also.length ? `<p class="also"><span>${t('También en', 'Also in')}</span> ${also.map(other => `<a href="${escape(articleHref(other.url))}" hreflang="${isEnglishItem(other) ? 'en' : 'es'}" target="_blank" rel="noopener noreferrer">${escape(sourceName(other.source))}</a>`).join(', ')}</p>` : '';
