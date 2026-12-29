@@ -1,5 +1,12 @@
 # Releases
 
+## 2026-12-29 — Sin Comillas
+
+- Deployed `a76dcee0e77896234c77bd681cc4eeda8ad3bb04` from `feat/sin-comillas` after verifying the private remote SHA and unchanged parent on remote main. Worker version `895c2691-c01b-4b72-8862-ad7eab3772ad` received 100% of traffic. Previous version was `d4fae82f-fdf6-4307-9a6e-b773da32060d`. No migrations.
+- The 15-minute scan reads dated homepage stories without fetching article pages for images. Local parsing of the live page found 26 articles and 21 thumbnails.
+- npm ci, typecheck and dry-run build passed. npm test passed 821 of 827 tests. The six failures reproduced on unchanged main and all six passed with Date.now aligned to their November fixtures. They cover archive display, Hall of Fame eligibility, two Metro image cases, homepage most-read display and outlet comparison.
+- Both production source directories returned HTTP 200 with the localized HTML homepage label and story links using `?source=sincomillas`. They showed zero saved items before the first scheduled scan.
+
 ## 2026-12-11 — news.pr share cards render at their intrinsic ratio (mobile left-crop fix)
 
 - Deployed source: `03cbaa282a6ec7b1c9491f7b102daea3abadabac`, merge of https://github.com/adamb/prnews/pull/64 (head `38535e42f3ac74d1d603eaa0220513b490b18414`), verified identical to remote `main` before deployment (the branch was a single commit on top of the then-current `origin/main`, and the merge reintroduced no other changes). Worker version: `d4fae82f-fdf6-4307-9a6e-b773da32060d`; the PR head had been deployed first as `6caad474-7007-4228-b40c-992d3cc2e646` to restore the reported page promptly, then the integrated revision was redeployed after the PR merged (previous live version before this release started: `ec9131c4-bb0f-470f-a900-3399a56ca8c5`).
