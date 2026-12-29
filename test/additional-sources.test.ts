@@ -27,7 +27,8 @@ describe('additional sources: verified publisher feeds', () => {
  it('covers exactly the verified ids and never registers the unavailable ones', () => {
   expect(additionalSources.map(s => s.id).sort()).toEqual(['claridad', 'eloriental', 'elsol', 'esnoticia', 'eyboricua', 'lacalle', 'laesquina', 'millones', 'newspr', 'pasquines', 'presencia', 'radioisla', 'vision', 'walo', 'wapa', 'wipr', 'wkaq']);
   expect(additionalMappingIsConsistent()).toBe(true);
-  expect(sources.map(s => s.id)).toHaveLength(35); // 10 base + 17 additional + 6 diaspora + Tu Noticia PR + Jay Fonseca (2026-11-29)
+  expect(sources.map(s => s.id)).toHaveLength(36);
+  expect(feeds.sincomillas).toEqual(['https://sincomillas.com/']);
   expect(Object.keys(additionalFeedURLs)).toEqual(['wapa', 'wipr', 'claridad', 'radioisla', 'walo', 'newspr', 'vision', 'lacalle', 'elsol', 'esnoticia', 'eloriental', 'laesquina', 'millones', 'eyboricua', 'pasquines', 'wkaq', 'presencia']);
   expect(feeds.radioisla).toEqual(['https://radioisla.tv/feed/']);
   expect(feeds.walo).toEqual(['https://waloradio.com/feed/']);
@@ -39,7 +40,7 @@ describe('additional sources: verified publisher feeds', () => {
   expect(additionalSources.map(s => s.id)).not.toContain(unavailableSources[0].homepage); // El Post Antillano stays out
   // None of the requested-but-blocked outlets is registered, and neither is the user-excluded CPI.
   const blocked = Object.values(feeds).flat().join('\n');
-  for (const host of ['laislaoeste.com', 'sincomillas.com', 'teleonce.com', 'notiuno.com', 'periodismoinvestigativo.com', 'cpi.']) expect(blocked).not.toContain(host);
+  for (const host of ['laislaoeste.com', 'teleonce.com', 'notiuno.com', 'periodismoinvestigativo.com', 'cpi.']) expect(blocked).not.toContain(host);
  });
  it('parses each saved feed with its exact verified item count', () => {
   for (const source of additionalSources) {
@@ -198,7 +199,7 @@ describe('additional sources: verified publisher feeds', () => {
  });
 
  it('documents the unavailable publisher with evidence, not a guess', () => {
-  expect(unavailableSources.map(s => s.name)).toEqual(['El Post Antillano', 'La Isla Oeste', 'Sin Comillas', 'TeleOnce', 'NotiUno 630']);
+  expect(unavailableSources.map(s => s.name)).toEqual(['El Post Antillano', 'La Isla Oeste', 'TeleOnce', 'NotiUno 630']);
   for (const s of unavailableSources) {
    expect(s.reason).toMatch(/HTTP|\//); // states the observed failure, not silence
    expect(Object.keys(additionalFeedURLs)).not.toContain(s.homepage);

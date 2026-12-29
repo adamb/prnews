@@ -120,7 +120,7 @@ export async function enrichImages(env: Env, now: number = Date.now()) {
    SELECT a.url FROM articles a
    WHERE a.published_at>=? AND COALESCE(json_extract(a.payload,'$.image'),'')=''
    AND a.url LIKE 'https://%'
-   AND a.source NOT IN ('reddit_puertorico','nimb')
+   AND a.source NOT IN ('reddit_puertorico','nimb','sincomillas')
    AND NOT EXISTS (SELECT 1 FROM image_enrich_queue q WHERE q.url=a.url AND q.attempts>=?)
    ON CONFLICT(url) DO NOTHING`).bind(now - 14 * 86400000, MAX_ATTEMPTS).run();
   // A 429/503 used to wait hours, longer than any wait this scheduler still

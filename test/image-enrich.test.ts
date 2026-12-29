@@ -91,12 +91,13 @@ it('recovers the publisher og:image for stored feed items that shipped without a
 });
 
 it('rejects unsafe or non-HTML targets without fetching them, and never queues community or blocked sources', async () => {
- const DB = database(), now = Date.now();
+ const DB = database(), now = item().time;
  const fetcher = vi.fn(async() => new Response('', { status: 200, headers: { 'Content-Type': 'application/json' } }));
  vi.stubGlobal('fetch', fetcher);
  await insert(DB, item({ url: 'http://insecure.example/story/', source: 'noticel' }));     // not https
  await insert(DB, item({ url: 'https://www.reddit.com/r/PuertoRico/x/', source: 'reddit_puertorico' })); // excluded source
  await insert(DB, item({ url: 'https://newsismybusiness.com/x/', source: 'nimb' }));       // manual import, fetch paused
+ await insert(DB, item({ url: 'https://sincomillas.com/sin-foto/', source: 'sincomillas' }));
  await insert(DB, item({ url: 'https://noticel.com/api-endpoint/', source: 'noticel' }));
  await enrichImages({ DB } as unknown as Env, now);
  const queued = (await DB.prepare('SELECT url FROM image_enrich_queue').all<any>()).results.map(r => r.url);

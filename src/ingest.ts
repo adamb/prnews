@@ -1,3 +1,4 @@
+import { parseSinComillas } from './sincomillas';
 import {diasporaFeeds, diasporaRelevant} from './diaspora-sources';
 import {tunoticiaprFeeds, tunoticiaprSource, parseTuNoticiaPr} from './tunoticiapr';
 import {publisherFetch} from './quarantine';
@@ -17,6 +18,7 @@ export interface Env extends DigestEnv, AlertEnvLike { DB: D1Database; ARCHIVE?:
 type AlertEnvLike = import('./alerts').AlertEnv & { CONTACT_EMAIL?: string };
 export const feeds: Record<string,string[]> = {
  ...diasporaFeeds, ...additionalFeedURLs, ...tunoticiaprFeeds, ...jayfonsecaFeeds,
+ sincomillas: ['https://sincomillas.com/'],
  nimb:[], // Publisher blocks automated requests; retain manually imported links.
  elvocero:['https://www.elvocero.com/search/?f=rss&t=article&l=50&s=start_time&sd=desc'],
  reddit_puertorico:['https://www.reddit.com/r/PuertoRico/new/.rss?limit=25'],
@@ -57,7 +59,7 @@ async function scanFeed(env: Env, source: typeof sources[number], url: string, n
   const target=new URL(url);
   if(source.id==='sjds') target.searchParams.set('_refresh',String(Math.floor(now/900000)));
   let response=await publisherFetch(target,{headers,signal:AbortSignal.timeout(10000)});
-  if(response.status===403 && source.id!==redditSource) {
+  if(response.status===403 && source.id!==redditSource && source.id!=='sincomillas') {
    await response.body?.cancel();
    response=await publisherFetch(target,{headers:{...headers,'User-Agent':'Mozilla/5.0 (compatible; news.dev.pr/1.0; +https://news.dev.pr/about)'},signal:AbortSignal.timeout(10000)});
   }
@@ -73,6 +75,7 @@ async function scanFeed(env: Env, source: typeof sources[number], url: string, n
    let parsed:Item[], rawTotal:number|undefined;
    if(url===arcticFeed) parsed=parseArctic(xml,now);
    else if(source.id===tunoticiaprSource) parsed=parseTuNoticiaPr(xml,now);
+   else if(source.id==='sincomillas') parsed=parseSinComillas(xml,now);
    else if(source.id===jayfonsecaSource) {const result=parseJayFonsecaFeed(xml,source,now);parsed=result.items;rawTotal=result.total;}
    else parsed=parseFeed(xml,source,now);
    if(url!==arcticFeed && (rawTotal ?? parsed.length)===0) throw new Error('Feed contained no usable articles');

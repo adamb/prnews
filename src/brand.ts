@@ -38,6 +38,7 @@ const MARKS: Record<string, Mark> = {
  presencia: { code: 'PRE', hue: 272 },
  tunoticiapr: { code: 'TNPR', hue: 248 },
  jayfonseca: { code: 'JF', hue: 342 },
+ sincomillas: { code: 'SC', hue: 192 },
 };
 
 /** Two-to-five character mark and a stable hue (0-359) for a source. */

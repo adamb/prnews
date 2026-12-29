@@ -2,8 +2,8 @@
 
 The user asked for fifteen outlets on 2026-11-20. Eleven verified and were
 registered on the shared source pipeline (`src/additional-sources.ts`); four did
-not clear verification and are recorded in `unavailableSources` with the
-evidence. CPI (Centro de Periodismo Investigativo, periodismoinvestigativo.com)
+not clear the initial verification. Sin Comillas was added later with the
+homepage adapter below. CPI (Centro de Periodismo Investigativo, periodismoinvestigativo.com)
 was retracted by the user before any check and was never probed, reviewed or
 registered; it stays excluded.
 
@@ -81,17 +81,16 @@ Per-outlet notes:
   `/tncms/*` paths; the keywordless `/search/` RSS is allowed, and the
   `#topstory` variant returned zero items.
 
-## Requested but not registered (4), with evidence
+## Sin Comillas update (2026-12-29)
+
+The earlier robots restriction on `/feed` has been removed. [Current rules](https://sincomillas.com/robots.txt) allow the homepage and request a three-second crawl delay. The feed URL returned HTML. One live [homepage](https://sincomillas.com/) request yielded 26 dated stories and 21 WordPress CDN thumbnails. The adapter skips immediate 403 retries and article-page image requests. It imports only headline links, publication times, available thumbnails and excerpts capped at 300 characters.
+
+## Requested but not registered (3), with evidence
 
 - **La Isla Oeste** (laislaoeste.com): homepage returned HTTP 403 to the site's
   crawler (a plain block, not a challenge — no bypass attempted) and `/feed/`,
   `/feed`, `/rss`, `/rss.xml`, `/atom.xml`, `/index.xml` all returned 404. No
   public feed exists.
-- **Sin Comillas** (sincomillas.com): `robots.txt` disallows `/feed` for
-  `User-agent: *` (and asks for a 60-second crawl delay); `/rss` 301-redirects
-  to that same disallowed `/feed/`. A feed body reached through that redirect
-  was inspected once for diagnosis and never committed or ingested. No allowed
-  feed path exists.
 - **TeleOnce** (teleonce.com): `/feed/` returns HTTP 200 with a valid RSS
   document containing zero items (rechecked the same day). Registering it
   would record a "no usable articles" failure every 15 minutes, so it stays out

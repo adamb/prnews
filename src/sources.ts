@@ -18,6 +18,7 @@ export const sources:Source[] = [
   ...diasporaSources,
   ...tunoticiaprSources,
   ...jayfonsecaSources,
+  { id: 'sincomillas', name: 'Sin Comillas', homepage: 'https://sincomillas.com', files: [] },
 ];
 
 

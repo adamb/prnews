@@ -86,11 +86,6 @@ export const unavailableSources: UnavailableSource[] = [
   reason: 'Verified unusable on 2026-11-20: the homepage returned HTTP 403 to this site\u2019s crawler (news.dev.pr/1.0) and /feed/, /feed, /rss, /rss.xml, /atom.xml and /index.xml all returned 404. A plain block, not a challenge; no bypass was attempted and no public feed exists.',
  },
  {
-  name: 'Sin Comillas',
-  homepage: 'https://sincomillas.com',
-  reason: 'Verified unusable on 2026-11-20: robots.txt disallows /feed for User-agent: * (it also asks for a 60-second crawl delay), and /rss 301-redirects to that same disallowed /feed/. The disallowed feed was never ingested; no allowed feed path exists.',
- },
- {
   name: 'TeleOnce',
   homepage: 'https://teleonce.com',
   reason: 'Verified unusable on 2026-11-20: /feed/ returns HTTP 200 with a valid RSS document that contains zero items (rechecked the same day). Registering it would record a "no usable articles" failure every 15 minutes, so it stays out until the feed ships items.',
